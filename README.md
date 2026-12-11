@@ -2,6 +2,8 @@
 
 Controle de estoque de insumos da Nuvi Sorveteria: quantidade atual, estoque mínimo, entrada e saída, alerta dos itens para repor e lista de compras para copiar no WhatsApp.
 
+Site (GitHub Pages): https://rossifelipe60-ai.github.io/Estoque-Geral/
+
 Versão no Claude (salva na nuvem, igual em todos os aparelhos): https://claude.ai/artifact/C6bnzxSSJWgQLSFcZwufxL
 
 ## Arquivos
