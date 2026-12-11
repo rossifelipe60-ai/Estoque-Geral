@@ -219,7 +219,7 @@ function prazo(i){
   if(i.prazo>0)return{d:i.prazo,fonte:i.prazoN?`aprendido em ${i.prazoN} ${i.prazoN>1?'pedidos':'pedido'}`:'informado no item'};
   const f=cfg.forn[fornDe(i)];
   if(f>0)return{d:f,fonte:`prazo de ${fornDe(i)}`};
-  return{d:PRAZO_PALPITE,fonte:'palpite (ainda sem prazo do fornecedor)',palpite:true};
+  return{d:PRAZO_PALPITE,fonte:'palpite, ainda sem o prazo do fornecedor',palpite:true};
 }
 function calc(i){
   const c=consumo(i), p=prazo(i), f=cfg.folga, r={c,p};
