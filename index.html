@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estoque de insumos</title>
+<meta name="claude:search" content="Controle de estoque de insumos de uma sorveteria: lista de coberturas, recheios, pós, pastas, casquinhas e confeitos com quantidade atual e estoque mínimo. Botões de entrada e saída ajustam a quantidade, itens abaixo do mínimo ficam em destaque e entram numa lista de compras que pode ser copiada. Visual creme e chocolate, como um cartaz de sorveteria.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fde6c4,#2a1410);--card:light-dark(#fff4e2,#3a1d16);--card2:light-dark(#fde7c2,#331912);--ink:light-dark(#4a1005,#fde9c9);--soft:light-dark(#8a5a3c,#d9b48f);--line:light-dark(#e9bd7e,#6b3a28);--choc:#4a1005;--yel:#fdd470;--red:light-dark(#d63a2f,#ff7a6b);--redbg:light-dark(#ffe1d9,#5a1d16);--amb:light-dark(#b86a00,#ffc46b);--ambbg:light-dark(#fff0c7,#4a3210);--ok:light-dark(#2f7d4f,#7fd6a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);background:var(--bg);font:700 16px/1.4 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #1c8f88;outline-offset:2px}
+header{background:var(--choc);color:#fde9c9;padding:18px 16px 22px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{margin:0;font-size:clamp(32px,6vw,48px);font-weight:900;line-height:1.05}
+h1 span{color:var(--yel)}
+.sub{margin:6px 0 0;opacity:.85;font-weight:700}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stat{background:#ffffff14;border-radius:22px;padding:10px 18px;min-width:120px}
+.stat b{display:block;font-size:34px;font-weight:900;line-height:1.05;color:var(--yel)}
+.stat.al b{color:#ff9b8c}
+.stat small{font-size:14px;opacity:.9}
+main{max-width:1180px;margin:0 auto;padding:16px 16px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bar input{flex:1 1 220px;height:48px;padding:0 18px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:10px}
+.chip{flex:none;height:40px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:15px}
+.chip.on{background:var(--choc);color:#fde9c9;border-color:var(--choc)}
+:root[data-theme=dark] .chip.on{background:var(--yel);color:#4a1005;border-color:var(--yel)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip.on{background:var(--yel);color:#4a1005;border-color:var(--yel)}}
+.chip.rep{border-color:var(--red);color:var(--red)}
+.chip.rep.on{background:var(--red);color:#fff;border-color:var(--red)}
+.btn{height:48px;padding:0 20px;border:0;border-radius:99px;background:var(--choc);color:#fde9c9;font-weight:900}
+:root[data-theme=dark] .btn{background:var(--yel);color:#4a1005}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:var(--yel);color:#4a1005}}
+.btn.lt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+h2{font-size:22px;font-weight:900;margin:18px 0 8px}
+h2 small{font-size:14px;color:var(--soft);font-weight:700}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 12px 10px 18px;border-radius:26px;background:linear-gradient(var(--card),var(--card2));box-shadow:0 3px 8px #b0702a26;border-left:8px solid var(--ok)}
+.row.baixo{border-left-color:var(--amb);background:var(--ambbg)}
+.row.zero{border-left-color:var(--red);background:var(--redbg)}
+.nm{font-weight:900;font-size:17px;line-height:1.25;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.meta{font-size:14px;color:var(--soft);font-weight:700;margin-top:2px}
+.tag{display:inline-block;font-size:13px;font-weight:900;padding:1px 10px;border-radius:99px;margin-right:6px;color:#fff;background:var(--amb)}
+.row.zero .tag{background:var(--red)}
+.pg{color:var(--soft);font-style:italic}
+.qt{display:flex;align-items:center;gap:6px}
+.qt button{width:44px;height:44px;border:0;border-radius:50%;background:var(--choc);color:#fff;font:900 24px/1 Nunito,sans-serif}
+.qt .n{color:var(--ink);min-width:64px;height:48px;padding:0 6px;border:2px solid var(--line);border-radius:16px;background:light-dark(#fff,#24110c);font-weight:900;font-size:22px;line-height:1;display:grid;place-items:center}
+.qt .n small{font-size:11px;font-weight:800;color:var(--soft);line-height:1}
+aside{position:sticky;top:12px;background:var(--choc);color:#fde9c9;border-radius:28px;padding:20px;box-shadow:0 8px 20px #4a100555}
+@media(max-width:900px){aside{position:static}}
+aside h2{margin:0 0 4px;color:var(--yel)}
+aside .tot{font-size:14px;opacity:.85;margin-bottom:10px}
+.compra{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:55vh;overflow-y:auto;overflow-x:hidden}
+.compra li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:14px;background:#ffffff14;font-size:15px}
+.compra li span{flex:1}.compra li b{color:var(--yel);white-space:nowrap}
+.compra li.z{background:#ff6b5a33}
+aside .btn{width:100%;margin-top:12px;background:var(--yel);color:#4a1005}
+.vazio{padding:14px;border-radius:14px;background:#ffffff14}
+.aviso{margin:0 0 12px;padding:12px 16px;border-radius:18px;background:var(--ambbg);border:2px dashed var(--amb);font-size:15px}
+.aviso b{font-weight:900}
+.status{font-size:13px;color:var(--soft);margin-top:20px;text-align:center}
+dialog{border:0;border-radius:28px;padding:0;width:min(440px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#2a0e0599}
+.dlg{padding:20px;display:grid;gap:12px}
+.dlg h3{margin:0;font-size:21px;font-weight:900;line-height:1.2}
+.dlg label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.dlg input,.dlg select{height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:light-dark(#fff,#24110c);font-size:18px;font-weight:800;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{height:46px;border-radius:14px;border:2px solid var(--line);background:var(--card2);font-weight:900}
+.seg button.on{background:var(--choc);color:#fff;border-color:var(--choc)}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.hist{font-size:13px;color:var(--soft);max-height:110px;overflow:auto;margin:0;padding-left:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--choc);color:#fff;padding:10px 20px;border-radius:99px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}.qt{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Estoque de <span>insumos</span></h1>
+  <p class="sub">Nuvi Sorveteria · toque em − para saída e + para entrada</p>
+  <div class="stats">
+    <div class="stat"><b id="sTot">–</b><small>itens</small></div>
+    <div class="stat al"><b id="sRep">–</b><small>para repor</small></div>
+    <div class="stat al"><b id="sZero">–</b><small>acabaram</small></div>
+    <div class="stat"><b id="sVal">–</b><small>estoque em R$ (aprox.)</small></div>
+  </div>
+</div></header>
+<main>
+  <p class="aviso" id="aviso"><b>Primeira versão.</b> As quantidades começaram iguais à nota da Sorvfoods de 27/11 e os mínimos são palpites (aparecem como <i>mínimo palpite</i>). Mínimo 0 quer dizer que só avisa quando acabar. Faça uma contagem e ajuste cada item tocando no nome.</p>
+  <div class="grid">
+    <section>
+      <div class="bar">
+        <input id="q" type="search" placeholder="Buscar insumo…" aria-label="Buscar insumo">
+        <button class="btn" id="novo">+ Novo item</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="lista"></div>
+      <p class="status" id="status">Carregando estoque…</p>
+    </section>
+    <aside>
+      <h2>Lista de compras</h2>
+      <div class="tot" id="ctot"></div>
+      <ul class="compra" id="compra"></ul>
+      <button class="btn" id="copiar">Copiar lista (WhatsApp)</button>
+    </aside>
+  </div>
+</main>
+
+<dialog id="dlg"><form class="dlg" id="frm" method="dialog">
+  <h3 id="dT">Item</h3>
+  <div id="movBox">
+    <div class="seg" id="seg">
+      <button type="button" data-m="s" class="on">Saída</button>
+      <button type="button" data-m="e">Entrada</button>
+      <button type="button" data-m="a">Contagem</button>
+    </div>
+    <label style="margin-top:10px"><span id="mLbl">Quantidade que saiu</span><input id="mQ" type="number" inputmode="decimal" min="0" step="any"></label>
+  </div>
+  <label>Nome<input id="fNome" required></label>
+  <div class="two">
+    <label>Estoque mínimo<input id="fMin" type="number" inputmode="decimal" min="0" step="any"></label>
+    <label>Unidade<input id="fUn" list="uns"></label>
+  </div>
+  <div class="two">
+    <label>Quanto comprar<input id="fCompra" type="number" inputmode="decimal" min="0" step="any"></label>
+    <label>Preço (R$)<input id="fPreco" type="number" inputmode="decimal" min="0" step="0.01"></label>
+  </div>
+  <label>Categoria<select id="fCat"></select></label>
+  <ul class="hist" id="hist"></ul>
+  <div class="acts">
+    <button type="button" class="btn lt" id="apagar">Apagar item</button>
+    <button type="button" class="btn lt" id="cancel">Cancelar</button>
+    <button type="submit" class="btn" id="salvar">Salvar</button>
+  </div>
+</form></dialog>
+<datalist id="uns"><option>un</option><option>caixa</option><option>pacote</option><option>balde</option><option>saco</option><option>kg</option></datalist>
+<div class="toast" id="toast"></div>
+
+<script id="seed" type="application/json">[{"id": "c868", "cod": "868", "nome": "Amendoim Granulado Daal 1.01KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 15.95, "palpite": true, "hist": []}, {"id": "c3412", "cod": "3412", "nome": "Aqua 5 Plus Duas Rodas 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 84.95, "palpite": true, "hist": []}, {"id": "c18962", "cod": "18962", "nome": "Base Premium p/ Sorvete Açaí s/ Açúcar Doremus 1KG", "cat": "Pós e saborizantes", "un": "pacote", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 48.5, "palpite": true, "hist": []}, {"id": "c553", "cod": "553", "nome": "Canudinho Biju Baunilha Marvi 1KG", "cat": "Casquinhas e descartáveis", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c396", "cod": "396", "nome": "Canudinho Biju Rech Chocolate Marvi 2KG", "cat": "Casquinhas e descartáveis", "un": "caixa", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 69.95, "palpite": true, "hist": []}, {"id": "c108", "cod": "108", "nome": "Cascão M Pro Cascão 120UN", "cat": "Casquinhas e descartáveis", "un": "caixa", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 54.95, "palpite": true, "hist": []}, {"id": "c311", "cod": "311", "nome": "Casquinha Biscoito Doce Marvi 3.15KG (aprox. 300UN)", "cat": "Casquinhas e descartáveis", "un": "caixa", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 89.95, "palpite": true, "hist": []}, {"id": "c13344", "cod": "13344", "nome": "Cereal Coloreti Ball ao Leite Jazam 2.5KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 99.95, "palpite": true, "hist": []}, {"id": "c13347", "cod": "13347", "nome": "Cereal Coloreti Mini Ball Misto Jazam 3KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 104.95, "palpite": true, "hist": []}, {"id": "c109", "cod": "109", "nome": "Cestinha Iii Pro Cascão 120UN", "cat": "Casquinhas e descartáveis", "un": "caixa", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 80.95, "palpite": true, "hist": []}, {"id": "c2955", "cod": "2955", "nome": "Cobertura Abacaxi Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 6.0, "min": 2, "compra": 6.0, "preco": 19.95, "palpite": true, "hist": []}, {"id": "c17674", "cod": "17674", "nome": "Cobertura Banana Fini 1KG", "cat": "Coberturas", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 29.95, "palpite": true, "hist": []}, {"id": "c17675", "cod": "17675", "nome": "Cobertura Beijos Morango Fini 1KG", "cat": "Coberturas", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 29.95, "palpite": true, "hist": []}, {"id": "c167", "cod": "167", "nome": "Cobertura Caramelo Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 21.9, "palpite": true, "hist": []}, {"id": "c9564", "cod": "9564", "nome": "Cobertura Chiclete Kids Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 5.0, "min": 1, "compra": 5.0, "preco": 21.95, "palpite": true, "hist": []}, {"id": "c3687", "cod": "3687", "nome": "Cobertura Chocolate Du Porto 6.8KG", "cat": "Coberturas", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 108.95, "palpite": true, "hist": []}, {"id": "c281", "cod": "281", "nome": "Cobertura Chocolate Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 29.95, "palpite": true, "hist": []}, {"id": "c17673", "cod": "17673", "nome": "Cobertura Dentadura Fini 1KG", "cat": "Coberturas", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 29.95, "palpite": true, "hist": []}, {"id": "c169", "cod": "169", "nome": "Cobertura Doce de Leite Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 6.0, "min": 2, "compra": 6.0, "preco": 19.95, "palpite": true, "hist": []}, {"id": "c171", "cod": "171", "nome": "Cobertura Limão Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 7.0, "min": 2, "compra": 7.0, "preco": 19.95, "palpite": true, "hist": []}, {"id": "c174", "cod": "174", "nome": "Cobertura Morango c/ Polpa Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 24.95, "palpite": true, "hist": []}, {"id": "c390", "cod": "390", "nome": "Cobertura Morango Du Porto 6.8KG", "cat": "Coberturas", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 88.95, "palpite": true, "hist": []}, {"id": "c176", "cod": "176", "nome": "Cobertura Uva Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 6.0, "min": 2, "compra": 6.0, "preco": 19.95, "palpite": true, "hist": []}, {"id": "c1146", "cod": "1146", "nome": "Colher Sobremesa Reforçada Colorida Wcs 3.4KG Aprox. 1000UN", "cat": "Casquinhas e descartáveis", "un": "pacote", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 104.9, "palpite": true, "hist": []}, {"id": "c7632", "cod": "7632", "nome": "Coloreti Mini Sortido Jazam 5KG", "cat": "Confeitos e toppings", "un": "pacote", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 139.95, "palpite": true, "hist": []}, {"id": "c1258", "cod": "1258", "nome": "Cookies Granulado Chocolate Vabene 1KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 29.95, "palpite": true, "hist": []}, {"id": "c8243", "cod": "8243", "nome": "Docigoma Sino Sortido Docile 1KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 18.95, "palpite": true, "hist": []}, {"id": "c371", "cod": "371", "nome": "Emulsificante Emustab Dr Duas Rodas 10KG", "cat": "Base de produção", "un": "balde", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 199.95, "palpite": true, "hist": []}, {"id": "c18861", "cod": "18861", "nome": "Farinha Paçoquita Santa Helena 5KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 114.95, "palpite": true, "hist": []}, {"id": "c96", "cod": "96", "nome": "Fini Amoras 500GR", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 18.95, "palpite": true, "hist": []}, {"id": "c101", "cod": "101", "nome": "Fini Beijos de Morango 500GR", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 18.95, "palpite": true, "hist": []}, {"id": "c98", "cod": "98", "nome": "Fini Dentaduras 500GR", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 18.95, "palpite": true, "hist": []}, {"id": "c99", "cod": "99", "nome": "Fini Minhocas Brilho 500GR", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 18.95, "palpite": true, "hist": []}, {"id": "c14719", "cod": "14719", "nome": "Gelatina Mix Docile 1KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 38.4, "palpite": true, "hist": []}, {"id": "c92", "cod": "92", "nome": "Glucose Em Po Cargill 25KG (de Milho)", "cat": "Base de produção", "un": "saco", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 239.95, "palpite": true, "hist": []}, {"id": "c3168", "cod": "3168", "nome": "Granulado Colorido Crocante Mavalerio 1.01KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 21.5, "palpite": true, "hist": []}, {"id": "c332", "cod": "332", "nome": "Granulado Crocante Mavalerio 1.01KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 6.0, "min": 2, "compra": 6.0, "preco": 23.95, "palpite": true, "hist": []}, {"id": "c15526", "cod": "15526", "nome": "Leite Em Po Integral Adecoagro 25KG", "cat": "Base de produção", "un": "saco", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 694.95, "palpite": true, "hist": []}, {"id": "c12373", "cod": "12373", "nome": "Liga Doregel Bl 5 Doremus 1KG", "cat": "Base de produção", "un": "pacote", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 87.95, "palpite": true, "hist": []}, {"id": "c219", "cod": "219", "nome": "Liga Neutra Doreliga Doremus 1KG", "cat": "Base de produção", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 23.95, "palpite": true, "hist": []}, {"id": "c8232", "cod": "8232", "nome": "Maxmallows Twist Recheado Baunilha c/ Morango Unicórnio Docile 220GR", "cat": "Confeitos e toppings", "un": "un", "qtd": 4.0, "min": 1, "compra": 4.0, "preco": 9.4, "palpite": true, "hist": []}, {"id": "c18496", "cod": "18496", "nome": "Óleo de Palma Palm Ice Saude 20KG", "cat": "Base de produção", "un": "caixa", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 334.95, "palpite": true, "hist": []}, {"id": "c18654", "cod": "18654", "nome": "Óleo de Palmiste Refinado Regiata 14.5KG", "cat": "Base de produção", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 379.95, "palpite": true, "hist": []}, {"id": "c1358", "cod": "1358", "nome": "Ovomaltine Extra Crocante 750GR", "cat": "Confeitos e toppings", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 37.5, "palpite": true, "hist": []}, {"id": "c306", "cod": "306", "nome": "Pasta Banana Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 28.95, "palpite": true, "hist": []}, {"id": "c3734", "cod": "3734", "nome": "Pasta Cafe Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 32.95, "palpite": true, "hist": []}, {"id": "c223", "cod": "223", "nome": "Pasta Coco Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 28.95, "palpite": true, "hist": []}, {"id": "c307", "cod": "307", "nome": "Pasta Creme Americano Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 49.95, "palpite": true, "hist": []}, {"id": "c3733", "cod": "3733", "nome": "Pasta Leite Condensado Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 31.95, "palpite": true, "hist": []}, {"id": "c3735", "cod": "3735", "nome": "Pasta Menta Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 38.95, "palpite": true, "hist": []}, {"id": "c310", "cod": "310", "nome": "Pasta Pistache Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 30.95, "palpite": true, "hist": []}, {"id": "c3248", "cod": "3248", "nome": "Pó Abacaxi Doremax 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 25.95, "palpite": true, "hist": []}, {"id": "c119", "cod": "119", "nome": "Pó Blue Ice Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c11651", "cod": "11651", "nome": "Pó Bombom Doremax 1KG", "cat": "Pós e saborizantes", "un": "pacote", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 28.95, "palpite": true, "hist": []}, {"id": "c6679", "cod": "6679", "nome": "Pó Brigadeiro Imperial Doremus 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 86.95, "palpite": true, "hist": []}, {"id": "c186", "cod": "186", "nome": "Pó Chiclete Tutti Frutti Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c225", "cod": "225", "nome": "Pó Chocolate Branco Doremax 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 31.95, "palpite": true, "hist": []}, {"id": "c2387", "cod": "2387", "nome": "Pó Chocolate Premium Doremus 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 114.95, "palpite": true, "hist": []}, {"id": "c303", "cod": "303", "nome": "Pó Chocolate Suíço Doremax 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 74.95, "palpite": true, "hist": []}, {"id": "c2385", "cod": "2385", "nome": "Pó Chocotine Doremus 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 74.95, "palpite": true, "hist": []}, {"id": "c126", "cod": "126", "nome": "Pó Coco Queimado Algemix 800GR", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 56.95, "palpite": true, "hist": []}, {"id": "c150", "cod": "150", "nome": "Pó Doce de Leite Gold Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c11447", "cod": "11447", "nome": "Pó Dorella Doremax 1KG", "cat": "Pós e saborizantes", "un": "pacote", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 89.95, "palpite": true, "hist": []}, {"id": "c3802", "cod": "3802", "nome": "Pó Groselha Tropical Duas Rodas 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 38.95, "palpite": true, "hist": []}, {"id": "c129", "cod": "129", "nome": "Pó Iogurte Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c3249", "cod": "3249", "nome": "Pó Limão Galego Doremax 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 32.95, "palpite": true, "hist": []}, {"id": "c18549", "cod": "18549", "nome": "Pó Maracujá Doremax Doremus 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 29.95, "palpite": true, "hist": []}, {"id": "c5721", "cod": "5721", "nome": "Pó Marshmallow Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 33.95, "palpite": true, "hist": []}, {"id": "c3250", "cod": "3250", "nome": "Pó Milho Verde Doremax 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 30.95, "palpite": true, "hist": []}, {"id": "c149", "cod": "149", "nome": "Pó Morango Premium Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c229", "cod": "229", "nome": "Pó Nata Doremax 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 26.95, "palpite": true, "hist": []}, {"id": "c378", "cod": "378", "nome": "Pó Pinta Lingua Azul Tropical Duas Rodas 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 59.95, "palpite": true, "hist": []}, {"id": "c144", "cod": "144", "nome": "Pó Uva Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c3635", "cod": "3635", "nome": "Pó Uva Tropical Duas Rodas 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 38.95, "palpite": true, "hist": []}, {"id": "c299", "cod": "299", "nome": "Recheio Amarena Doremus 2KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 104.95, "palpite": true, "hist": []}, {"id": "c1219", "cod": "1219", "nome": "Recheio Caramelo Cream Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 132.95, "palpite": true, "hist": []}, {"id": "c2088", "cod": "2088", "nome": "Recheio Chiclete Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 89.95, "palpite": true, "hist": []}, {"id": "c11245", "cod": "11245", "nome": "Recheio Choco Buenissimo Doremus 4KG", "cat": "Recheios", "un": "balde", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 174.95, "palpite": true, "hist": []}, {"id": "c1415", "cod": "1415", "nome": "Recheio Choco Crokante Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 169.95, "palpite": true, "hist": []}, {"id": "c290", "cod": "290", "nome": "Recheio Chocotine Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 154.95, "palpite": true, "hist": []}, {"id": "c289", "cod": "289", "nome": "Recheio Chocotrufa Doremus 4KG", "cat": "Recheios", "un": "balde", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 192.95, "palpite": true, "hist": []}, {"id": "c479", "cod": "479", "nome": "Recheio Chocowaffer Branco Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 149.95, "palpite": true, "hist": []}, {"id": "c8003", "cod": "8003", "nome": "Recheio Cookies Branco Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 139.95, "palpite": true, "hist": []}, {"id": "c8909", "cod": "8909", "nome": "Recheio Creme de Coco Branco Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 186.95, "palpite": true, "hist": []}, {"id": "c2087", "cod": "2087", "nome": "Recheio Creme de Paçoca Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 126.95, "palpite": true, "hist": []}, {"id": "c16381", "cod": "16381", "nome": "Recheio Creme de Valsa Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 189.95, "palpite": true, "hist": []}, {"id": "c12798", "cod": "12798", "nome": "Recheio Dorella Essencial Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 159.95, "palpite": true, "hist": []}, {"id": "c8908", "cod": "8908", "nome": "Recheio Dorella s/ Açúcar Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 289.95, "palpite": true, "hist": []}, {"id": "c300", "cod": "300", "nome": "Recheio Frutas Vermelhas Doremus 2KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 92.95, "palpite": true, "hist": []}, {"id": "c11653", "cod": "11653", "nome": "Recheio Leitinho Essencial Doremus 14KG", "cat": "Recheios", "un": "balde", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 459.95, "palpite": true, "hist": []}, {"id": "c13308", "cod": "13308", "nome": "Recheio Leitinho Essencial Doremus 4KG", "cat": "Recheios", "un": "balde", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 146.95, "palpite": true, "hist": []}, {"id": "c8005", "cod": "8005", "nome": "Recheio Leitinho s/ Açúcar Doremus 4KG", "cat": "Recheios", "un": "balde", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 194.7, "palpite": true, "hist": []}, {"id": "c481", "cod": "481", "nome": "Recheio Maracujá Doremus 2KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 89.95, "palpite": true, "hist": []}, {"id": "c302", "cod": "302", "nome": "Recheio Morango Doremus 2KG", "cat": "Recheios", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 79.95, "palpite": true, "hist": []}, {"id": "c18919", "cod": "18919", "nome": "Recheio Morango s/ Açúcar Doremus 2KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 79.8, "palpite": true, "hist": []}, {"id": "c18246", "cod": "18246", "nome": "Skimo Chocoskimo Essencial ao Leite Doremus 12KG", "cat": "Recheios", "un": "balde", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 334.95, "palpite": true, "hist": []}, {"id": "c18270", "cod": "18270", "nome": "Skimo Chocoskimo Essencial Branco Doremus 12KG", "cat": "Recheios", "un": "balde", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 364.95, "palpite": true, "hist": []}, {"id": "c18245", "cod": "18245", "nome": "Skimo Chocoskimo Essencial Meio Amargo Doremus 12KG", "cat": "Recheios", "un": "balde", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 374.95, "palpite": true, "hist": []}, {"id": "c18923", "cod": "18923", "nome": "Skimo Chocoskimo Essencial Pistache Doremus 4KG", "cat": "Recheios", "un": "balde", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 279.95, "palpite": true, "hist": []}]</script>
+<script>
+{
+const CATS=['Coberturas','Recheios','Pós e saborizantes','Pastas','Base de produção','Casquinhas e descartáveis','Confeitos e toppings'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const num=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let items=new Map(), filtro='Repor primeiro', busca='', db=null, modoLocal=false, cur=null, modo='s';
+const timers={};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
+const nivel=i=>i.qtd<=0?'zero':(i.qtd<=i.min?'baixo':'ok');
+const hoje=()=>{const d=new Date();return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+
+function chips(){
+  const all=['Repor primeiro','Só repor',...CATS];
+  $('chips').innerHTML=all.map(c=>`<button class="chip${c==='Só repor'?' rep':''}${c===filtro?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+}
+function render(){
+  const arr=[...items.values()];
+  const rep=arr.filter(i=>nivel(i)!=='ok'), zero=arr.filter(i=>nivel(i)==='zero');
+  $('sTot').textContent=arr.length;$('sRep').textContent=rep.length;$('sZero').textContent=zero.length;
+  $('sVal').textContent=brl(arr.reduce((s,i)=>s+Math.max(i.qtd,0)*(i.preco||0),0)).replace(/,\d\d$/,'');
+  const b=busca.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  let vis=arr.filter(i=>!b||i.nome.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(b));
+  if(filtro==='Só repor')vis=vis.filter(i=>nivel(i)!=='ok');
+  else if(CATS.includes(filtro))vis=vis.filter(i=>i.cat===filtro);
+  const ord={zero:0,baixo:1,ok:2};
+  vis.sort((a,c)=>(filtro==='Repor primeiro'||filtro==='Só repor'?ord[nivel(a)]-ord[nivel(c)]:0)||a.nome.localeCompare(c.nome,'pt'));
+  const row=i=>{const n=nivel(i);return `<div class="row ${n}" data-id="${esc(i.id)}">
+    <div><button class="nm" data-act="edit">${esc(i.nome)}</button>
+    <div class="meta">${n==='zero'?'<span class="tag">Acabou</span>':n==='baixo'?'<span class="tag">Repor</span>':''}mínimo ${num(i.min)} ${esc(i.un)}${i.palpite?' · <span class="pg">mínimo palpite</span>':''}</div></div>
+    <div class="qt"><button data-act="menos" aria-label="Saída de 1">−</button><button class="n" data-act="mov" aria-label="Quantidade atual">${num(i.qtd)}<small>${esc(i.un)}</small></button><button data-act="mais" aria-label="Entrada de 1">+</button></div></div>`};
+  let h='';
+  if(CATS.includes(filtro)||busca){h=`<div class="rows">${vis.map(row).join('')}</div>`}
+  else{
+    const g=filtro==='Só repor'?[['Precisa repor',vis]]:[['Precisa repor',vis.filter(i=>nivel(i)!=='ok')],...CATS.map(c=>[c,vis.filter(i=>i.cat===c&&nivel(i)==='ok')])];
+    h=g.filter(x=>x[1].length).map(([t,l])=>`<h2>${esc(t)} <small>${l.length}</small></h2><div class="rows">${l.map(row).join('')}</div>`).join('');
+  }
+  $('lista').innerHTML=h||'<p class="vazio" style="background:var(--card)">Nada encontrado.</p>';
+  rep.sort((a,c)=>ord[nivel(a)]-ord[nivel(c)]||a.cat.localeCompare(c.cat)||a.nome.localeCompare(c.nome,'pt'));
+  const custo=rep.reduce((s,i)=>s+(i.compra||0)*(i.preco||0),0);
+  $('ctot').textContent=rep.length?`${rep.length} ${rep.length>1?'itens':'item'} · cerca de ${brl(custo)}`:'';
+  $('compra').innerHTML=rep.length?rep.map(i=>`<li class="${nivel(i)==='zero'?'z':''}"><span>${esc(i.nome)}</span><b>${num(i.compra||1)} ${esc(i.un)}</b></li>`).join(''):'<li class="vazio">Tudo em dia. Nenhum item abaixo do mínimo.</li>';
+}
+
+/* gravação */
+function saveLocal(){try{localStorage.setItem('nuvi-estoque',JSON.stringify([...items.values()]))}catch(e){}}
+function persist(i,campos){
+  if(modoLocal){saveLocal();return}
+  if(!db)return;
+  clearTimeout(timers[i.id]);
+  timers[i.id]=setTimeout(()=>{timers[i.id]=null;db.doc('itens/'+i.id).set({...i}).catch(()=>toast('Não salvou. Verifique a internet.'))},campos?0:700);
+}
+function addHist(i,txt){i.hist=[hoje()+' · '+txt,...(i.hist||[])].slice(0,15)}
+function mover(i,delta,txt){
+  i.qtd=Math.max(0,Math.round((i.qtd+delta)*1000)/1000);
+  addHist(i,txt);persist(i);render();
+}
+
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filtro=b.dataset.c;chips();render()});
+$('q').addEventListener('input',e=>{busca=e.target.value.trim();render()});
+$('lista').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const r=b.closest('.row');const i=items.get(r.dataset.id);if(!i)return;
+  const a=b.dataset.act;
+  if(a==='menos'){if(i.qtd<=0)return;mover(i,-1,'saída de 1');toast(`Saída: ${i.nome} (fica ${num(i.qtd)})`)}
+  else if(a==='mais'){mover(i,1,'entrada de 1');toast(`Entrada: ${i.nome} (fica ${num(i.qtd)})`)}
+  else abrir(i,a==='mov');
+});
+
+$('fCat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+function setModo(m){modo=m;[...$('seg').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('mLbl').textContent=m==='s'?'Quantidade que saiu':m==='e'?'Quantidade que chegou':'Quantidade contada agora';}
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setModo(b.dataset.m)});
+function abrir(i,foco){
+  cur=i;
+  $('dT').textContent=i?i.nome+` · ${num(i.qtd)} ${i.un} agora`:'Novo item';
+  $('movBox').style.display=i?'':'none';$('apagar').style.display=i?'':'none';
+  setModo('s');$('mQ').value='';
+  $('fNome').value=i?.nome||'';$('fMin').value=i?i.min:1;$('fUn').value=i?.un||'un';
+  $('fCompra').value=i?i.compra:1;$('fPreco').value=i?.preco||'';$('fCat').value=i?.cat||CATS[0];
+  $('hist').innerHTML=(i?.hist||[]).map(h=>`<li>${esc(h)}</li>`).join('');
+  $('dlg').showModal();
+  if(i&&foco)$('mQ').focus();else if(!i)$('fNome').focus();
+}
+$('novo').onclick=()=>abrir(null);
+$('cancel').onclick=()=>$('dlg').close();
+let apagarOk=false;
+$('apagar').onclick=()=>{
+  if(!apagarOk){apagarOk=true;$('apagar').textContent='Toque de novo para apagar';setTimeout(()=>{apagarOk=false;$('apagar').textContent='Apagar item'},3000);return}
+  apagarOk=false;$('apagar').textContent='Apagar item';
+  const i=cur;items.delete(i.id);$('dlg').close();render();
+  if(modoLocal)saveLocal();else db&&db.doc('itens/'+i.id).delete().catch(()=>toast('Não apagou. Verifique a internet.'));
+  toast('Item apagado');
+};
+$('frm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const nome=$('fNome').value.trim();if(!nome)return;
+  const pn=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
+  let i=cur;
+  if(!i){i={id:'n'+Date.now().toString(36),cod:'',qtd:0,hist:[],palpite:false};addHist(i,'item criado')}
+  const novoMin=pn($('fMin').value);
+  if(cur)i.palpite=false;
+  Object.assign(i,{nome,min:novoMin,un:$('fUn').value.trim()||'un',compra:pn($('fCompra').value),preco:pn($('fPreco').value),cat:$('fCat').value});
+  const mq=$('mQ').value;
+  if(cur&&mq!==''){const q=pn(mq);
+    if(modo==='s'){i.qtd=Math.max(0,i.qtd-q);addHist(i,`saída de ${num(q)}`)}
+    else if(modo==='e'){i.qtd+=q;addHist(i,`entrada de ${num(q)}`)}
+    else{i.qtd=q;addHist(i,`contagem: ${num(q)}`)}
+  }
+  items.set(i.id,i);$('dlg').close();persist(i,true);render();toast('Salvo');
+});
+$('copiar').onclick=async()=>{
+  const rep=[...items.values()].filter(i=>nivel(i)!=='ok').sort((a,c)=>a.cat.localeCompare(c.cat)||a.nome.localeCompare(c.nome,'pt'));
+  if(!rep.length){toast('Nada para comprar');return}
+  const txt='*Compras Nuvi* '+new Date().toLocaleDateString('pt-BR')+'\n'+rep.map(i=>`- ${i.nome}: ${num(i.compra||1)} ${i.un}${i.qtd<=0?' (acabou)':''}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('Lista copiada')}catch(e){toast('Não deu para copiar neste aparelho')}
+};
+
+/* carregar dados */
+chips();
+const seed=JSON.parse($('seed').textContent);
+function usarLocal(){
+  if(modoLocal)return;modoLocal=true;
+  let l=null;try{l=JSON.parse(localStorage.getItem('nuvi-estoque'))}catch(e){}
+  items=new Map((l||seed).map(i=>[i.id,i]));
+  $('status').textContent=window.claude?'Sem conexão com o servidor: as mudanças ficam salvas só neste aparelho.':'O estoque fica salvo só neste aparelho (neste navegador).';render();
+}
+const tmo=setTimeout(usarLocal,12000);
+(async()=>{
+  try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(tmo);usarLocal();return}
+  db.collection('itens').onSnapshot(snap=>{
+    if(modoLocal)return;
+    clearTimeout(tmo);
+    const m=new Map();snap.docs.forEach(d=>{const v=d.data();m.set(d.id,{...v,id:d.id,hist:[...(v.hist||[])]})});
+    for(const id in timers){if(timers[id]&&items.has(id))m.set(id,items.get(id))}
+    items=m;
+    $('status').textContent=m.size?'Salvo na nuvem: o que mudar aqui aparece no celular e no computador.':'Nenhum item cadastrado ainda. Use “+ Novo item”.';
+    render();
+  },()=>{clearTimeout(tmo);usarLocal()});
+})();
+}
+</script>
+</body>
+</html>
