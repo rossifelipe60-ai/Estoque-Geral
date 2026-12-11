@@ -56,6 +56,11 @@ h2 small{font-size:14px;color:var(--soft);font-weight:700}
 .row.pedir{border-left-color:var(--amb);background:var(--ambbg)}
 .row.breve{border-left-color:var(--yel)}
 .row.breve .tag{background:light-dark(#c99a1a,#8a6a10)}
+.row.junto{border-left-color:#8e5bd0}
+.row.junto .tag{background:#8e5bd0}
+.compra li.marca{background:none;padding:8px 4px 0;font-weight:900;color:var(--yel);font-size:16px}
+.compra li.adi{background:#8e5bd033}
+.compra li em{font-style:normal;font-size:12px;background:#8e5bd0;color:#fff;border-radius:99px;padding:0 8px;margin-left:4px}
 .row.pedido{border-left-color:#3a7bd5}
 .row.pedido .tag{background:#3a7bd5}
 aside h3{margin:16px 0 6px;font-size:17px;color:var(--yel)}
@@ -106,7 +111,7 @@ dialog::backdrop{background:#2a0e0599}
   <div class="stats">
     <div class="stat"><b id="sTot">–</b><small>itens</small></div>
     <div class="stat al"><b id="sRep">–</b><small>pedir hoje</small></div>
-    <div class="stat"><b id="sBreve">–</b><small>pedir nesta semana</small></div>
+    <div class="stat"><b id="sBreve">–</b><small>adiantar ou pedir na semana</small></div>
     <div class="stat"><b id="sPed">–</b><small>já pedidos</small></div>
   </div>
 </div></header>
@@ -152,9 +157,10 @@ dialog::backdrop{background:#2a0e0599}
     <label>Unidade<input id="fUn" list="uns"></label>
   </div>
   <div class="two">
+    <label>Marca<input id="fMarca" list="marcas"></label>
     <label>Fornecedor<input id="fForn" list="forns"></label>
-    <label>Categoria<select id="fCat"></select></label>
   </div>
+  <label>Categoria<select id="fCat"></select></label>
   <div class="two">
     <label>Entrega deste item (dias)<input id="fPrazo" type="number" inputmode="decimal" min="0" step="any" placeholder="do fornecedor"></label>
     <label>1 unidade dura (dias)<input id="fDura" type="number" inputmode="decimal" min="0" step="any" placeholder="aprende sozinho"></label>
@@ -177,6 +183,8 @@ dialog::backdrop{background:#2a0e0599}
     <label>Folga para imprevistos (dias)<input id="cFolga" type="number" inputmode="decimal" min="0" step="any"></label>
     <label>Comprar para quantos dias<input id="cCobre" type="number" inputmode="decimal" min="1" step="any"></label>
   </div>
+  <label>Adiantar itens da mesma marca que faltam até (dias)<input id="cMarca" type="number" inputmode="decimal" min="0" step="any"></label>
+  <p class="dica">Quando uma marca precisar de pedido, os outros itens dela que precisariam ser pedidos dentro desse prazo entram junto. Itens ainda sem consumo calculado entram se estiverem a 1 unidade do mínimo.</p>
   <p class="dica">Prazo de entrega de cada fornecedor, em dias. Em branco, o sistema usa 7 dias como palpite até aprender com os pedidos.</p>
   <div id="cForn" class="forns"></div>
   <div class="two"><label>Novo fornecedor<input id="cNovo" placeholder="Nome"></label><label>Entrega (dias)<input id="cNovoP" type="number" inputmode="decimal" min="0" step="any"></label></div>
@@ -186,7 +194,7 @@ dialog::backdrop{background:#2a0e0599}
   </div>
 </form></dialog>
 <datalist id="uns"><option>un</option><option>caixa</option><option>pacote</option><option>balde</option><option>saco</option><option>kg</option></datalist>
-<datalist id="forns"></datalist>
+<datalist id="forns"></datalist><datalist id="marcas"></datalist>
 <div class="toast" id="toast"></div>
 
 <script id="seed" type="application/json">[{"id": "c868", "cod": "868", "nome": "Amendoim Granulado Daal 1.01KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 15.95, "palpite": true, "hist": []}, {"id": "c3412", "cod": "3412", "nome": "Aqua 5 Plus Duas Rodas 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 84.95, "palpite": true, "hist": []}, {"id": "c18962", "cod": "18962", "nome": "Base Premium p/ Sorvete Açaí s/ Açúcar Doremus 1KG", "cat": "Pós e saborizantes", "un": "pacote", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 48.5, "palpite": true, "hist": []}, {"id": "c553", "cod": "553", "nome": "Canudinho Biju Baunilha Marvi 1KG", "cat": "Casquinhas e descartáveis", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c396", "cod": "396", "nome": "Canudinho Biju Rech Chocolate Marvi 2KG", "cat": "Casquinhas e descartáveis", "un": "caixa", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 69.95, "palpite": true, "hist": []}, {"id": "c108", "cod": "108", "nome": "Cascão M Pro Cascão 120UN", "cat": "Casquinhas e descartáveis", "un": "caixa", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 54.95, "palpite": true, "hist": []}, {"id": "c311", "cod": "311", "nome": "Casquinha Biscoito Doce Marvi 3.15KG (aprox. 300UN)", "cat": "Casquinhas e descartáveis", "un": "caixa", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 89.95, "palpite": true, "hist": []}, {"id": "c13344", "cod": "13344", "nome": "Cereal Coloreti Ball ao Leite Jazam 2.5KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 99.95, "palpite": true, "hist": []}, {"id": "c13347", "cod": "13347", "nome": "Cereal Coloreti Mini Ball Misto Jazam 3KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 104.95, "palpite": true, "hist": []}, {"id": "c109", "cod": "109", "nome": "Cestinha Iii Pro Cascão 120UN", "cat": "Casquinhas e descartáveis", "un": "caixa", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 80.95, "palpite": true, "hist": []}, {"id": "c2955", "cod": "2955", "nome": "Cobertura Abacaxi Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 6.0, "min": 2, "compra": 6.0, "preco": 19.95, "palpite": true, "hist": []}, {"id": "c17674", "cod": "17674", "nome": "Cobertura Banana Fini 1KG", "cat": "Coberturas", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 29.95, "palpite": true, "hist": []}, {"id": "c17675", "cod": "17675", "nome": "Cobertura Beijos Morango Fini 1KG", "cat": "Coberturas", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 29.95, "palpite": true, "hist": []}, {"id": "c167", "cod": "167", "nome": "Cobertura Caramelo Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 21.9, "palpite": true, "hist": []}, {"id": "c9564", "cod": "9564", "nome": "Cobertura Chiclete Kids Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 5.0, "min": 1, "compra": 5.0, "preco": 21.95, "palpite": true, "hist": []}, {"id": "c3687", "cod": "3687", "nome": "Cobertura Chocolate Du Porto 6.8KG", "cat": "Coberturas", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 108.95, "palpite": true, "hist": []}, {"id": "c281", "cod": "281", "nome": "Cobertura Chocolate Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 29.95, "palpite": true, "hist": []}, {"id": "c17673", "cod": "17673", "nome": "Cobertura Dentadura Fini 1KG", "cat": "Coberturas", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 29.95, "palpite": true, "hist": []}, {"id": "c169", "cod": "169", "nome": "Cobertura Doce de Leite Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 6.0, "min": 2, "compra": 6.0, "preco": 19.95, "palpite": true, "hist": []}, {"id": "c171", "cod": "171", "nome": "Cobertura Limão Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 7.0, "min": 2, "compra": 7.0, "preco": 19.95, "palpite": true, "hist": []}, {"id": "c174", "cod": "174", "nome": "Cobertura Morango c/ Polpa Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 24.95, "palpite": true, "hist": []}, {"id": "c390", "cod": "390", "nome": "Cobertura Morango Du Porto 6.8KG", "cat": "Coberturas", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 88.95, "palpite": true, "hist": []}, {"id": "c176", "cod": "176", "nome": "Cobertura Uva Duas Rodas 1.3KG", "cat": "Coberturas", "un": "un", "qtd": 6.0, "min": 2, "compra": 6.0, "preco": 19.95, "palpite": true, "hist": []}, {"id": "c1146", "cod": "1146", "nome": "Colher Sobremesa Reforçada Colorida Wcs 3.4KG Aprox. 1000UN", "cat": "Casquinhas e descartáveis", "un": "pacote", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 104.9, "palpite": true, "hist": []}, {"id": "c7632", "cod": "7632", "nome": "Coloreti Mini Sortido Jazam 5KG", "cat": "Confeitos e toppings", "un": "pacote", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 139.95, "palpite": true, "hist": []}, {"id": "c1258", "cod": "1258", "nome": "Cookies Granulado Chocolate Vabene 1KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 29.95, "palpite": true, "hist": []}, {"id": "c8243", "cod": "8243", "nome": "Docigoma Sino Sortido Docile 1KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 18.95, "palpite": true, "hist": []}, {"id": "c371", "cod": "371", "nome": "Emulsificante Emustab Dr Duas Rodas 10KG", "cat": "Base de produção", "un": "balde", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 199.95, "palpite": true, "hist": []}, {"id": "c18861", "cod": "18861", "nome": "Farinha Paçoquita Santa Helena 5KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 114.95, "palpite": true, "hist": []}, {"id": "c96", "cod": "96", "nome": "Fini Amoras 500GR", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 18.95, "palpite": true, "hist": []}, {"id": "c101", "cod": "101", "nome": "Fini Beijos de Morango 500GR", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 18.95, "palpite": true, "hist": []}, {"id": "c98", "cod": "98", "nome": "Fini Dentaduras 500GR", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 18.95, "palpite": true, "hist": []}, {"id": "c99", "cod": "99", "nome": "Fini Minhocas Brilho 500GR", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 18.95, "palpite": true, "hist": []}, {"id": "c14719", "cod": "14719", "nome": "Gelatina Mix Docile 1KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 38.4, "palpite": true, "hist": []}, {"id": "c92", "cod": "92", "nome": "Glucose Em Po Cargill 25KG (de Milho)", "cat": "Base de produção", "un": "saco", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 239.95, "palpite": true, "hist": []}, {"id": "c3168", "cod": "3168", "nome": "Granulado Colorido Crocante Mavalerio 1.01KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 21.5, "palpite": true, "hist": []}, {"id": "c332", "cod": "332", "nome": "Granulado Crocante Mavalerio 1.01KG", "cat": "Confeitos e toppings", "un": "un", "qtd": 6.0, "min": 2, "compra": 6.0, "preco": 23.95, "palpite": true, "hist": []}, {"id": "c15526", "cod": "15526", "nome": "Leite Em Po Integral Adecoagro 25KG", "cat": "Base de produção", "un": "saco", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 694.95, "palpite": true, "hist": []}, {"id": "c12373", "cod": "12373", "nome": "Liga Doregel Bl 5 Doremus 1KG", "cat": "Base de produção", "un": "pacote", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 87.95, "palpite": true, "hist": []}, {"id": "c219", "cod": "219", "nome": "Liga Neutra Doreliga Doremus 1KG", "cat": "Base de produção", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 23.95, "palpite": true, "hist": []}, {"id": "c8232", "cod": "8232", "nome": "Maxmallows Twist Recheado Baunilha c/ Morango Unicórnio Docile 220GR", "cat": "Confeitos e toppings", "un": "un", "qtd": 4.0, "min": 1, "compra": 4.0, "preco": 9.4, "palpite": true, "hist": []}, {"id": "c18496", "cod": "18496", "nome": "Óleo de Palma Palm Ice Saude 20KG", "cat": "Base de produção", "un": "caixa", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 334.95, "palpite": true, "hist": []}, {"id": "c18654", "cod": "18654", "nome": "Óleo de Palmiste Refinado Regiata 14.5KG", "cat": "Base de produção", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 379.95, "palpite": true, "hist": []}, {"id": "c1358", "cod": "1358", "nome": "Ovomaltine Extra Crocante 750GR", "cat": "Confeitos e toppings", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 37.5, "palpite": true, "hist": []}, {"id": "c306", "cod": "306", "nome": "Pasta Banana Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 28.95, "palpite": true, "hist": []}, {"id": "c3734", "cod": "3734", "nome": "Pasta Cafe Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 32.95, "palpite": true, "hist": []}, {"id": "c223", "cod": "223", "nome": "Pasta Coco Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 28.95, "palpite": true, "hist": []}, {"id": "c307", "cod": "307", "nome": "Pasta Creme Americano Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 49.95, "palpite": true, "hist": []}, {"id": "c3733", "cod": "3733", "nome": "Pasta Leite Condensado Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 31.95, "palpite": true, "hist": []}, {"id": "c3735", "cod": "3735", "nome": "Pasta Menta Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 38.95, "palpite": true, "hist": []}, {"id": "c310", "cod": "310", "nome": "Pasta Pistache Doremus 1KG", "cat": "Pastas", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 30.95, "palpite": true, "hist": []}, {"id": "c3248", "cod": "3248", "nome": "Pó Abacaxi Doremax 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 25.95, "palpite": true, "hist": []}, {"id": "c119", "cod": "119", "nome": "Pó Blue Ice Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c11651", "cod": "11651", "nome": "Pó Bombom Doremax 1KG", "cat": "Pós e saborizantes", "un": "pacote", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 28.95, "palpite": true, "hist": []}, {"id": "c6679", "cod": "6679", "nome": "Pó Brigadeiro Imperial Doremus 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 86.95, "palpite": true, "hist": []}, {"id": "c186", "cod": "186", "nome": "Pó Chiclete Tutti Frutti Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c225", "cod": "225", "nome": "Pó Chocolate Branco Doremax 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 31.95, "palpite": true, "hist": []}, {"id": "c2387", "cod": "2387", "nome": "Pó Chocolate Premium Doremus 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 114.95, "palpite": true, "hist": []}, {"id": "c303", "cod": "303", "nome": "Pó Chocolate Suíço Doremax 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 74.95, "palpite": true, "hist": []}, {"id": "c2385", "cod": "2385", "nome": "Pó Chocotine Doremus 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 74.95, "palpite": true, "hist": []}, {"id": "c126", "cod": "126", "nome": "Pó Coco Queimado Algemix 800GR", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 56.95, "palpite": true, "hist": []}, {"id": "c150", "cod": "150", "nome": "Pó Doce de Leite Gold Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c11447", "cod": "11447", "nome": "Pó Dorella Doremax 1KG", "cat": "Pós e saborizantes", "un": "pacote", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 89.95, "palpite": true, "hist": []}, {"id": "c3802", "cod": "3802", "nome": "Pó Groselha Tropical Duas Rodas 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 38.95, "palpite": true, "hist": []}, {"id": "c129", "cod": "129", "nome": "Pó Iogurte Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c3249", "cod": "3249", "nome": "Pó Limão Galego Doremax 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 32.95, "palpite": true, "hist": []}, {"id": "c18549", "cod": "18549", "nome": "Pó Maracujá Doremax Doremus 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 29.95, "palpite": true, "hist": []}, {"id": "c5721", "cod": "5721", "nome": "Pó Marshmallow Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 33.95, "palpite": true, "hist": []}, {"id": "c3250", "cod": "3250", "nome": "Pó Milho Verde Doremax 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 30.95, "palpite": true, "hist": []}, {"id": "c149", "cod": "149", "nome": "Pó Morango Premium Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c229", "cod": "229", "nome": "Pó Nata Doremax 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 26.95, "palpite": true, "hist": []}, {"id": "c378", "cod": "378", "nome": "Pó Pinta Lingua Azul Tropical Duas Rodas 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 59.95, "palpite": true, "hist": []}, {"id": "c144", "cod": "144", "nome": "Pó Uva Algemix 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 34.95, "palpite": true, "hist": []}, {"id": "c3635", "cod": "3635", "nome": "Pó Uva Tropical Duas Rodas 1KG", "cat": "Pós e saborizantes", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 38.95, "palpite": true, "hist": []}, {"id": "c299", "cod": "299", "nome": "Recheio Amarena Doremus 2KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 104.95, "palpite": true, "hist": []}, {"id": "c1219", "cod": "1219", "nome": "Recheio Caramelo Cream Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 132.95, "palpite": true, "hist": []}, {"id": "c2088", "cod": "2088", "nome": "Recheio Chiclete Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 89.95, "palpite": true, "hist": []}, {"id": "c11245", "cod": "11245", "nome": "Recheio Choco Buenissimo Doremus 4KG", "cat": "Recheios", "un": "balde", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 174.95, "palpite": true, "hist": []}, {"id": "c1415", "cod": "1415", "nome": "Recheio Choco Crokante Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 169.95, "palpite": true, "hist": []}, {"id": "c290", "cod": "290", "nome": "Recheio Chocotine Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 154.95, "palpite": true, "hist": []}, {"id": "c289", "cod": "289", "nome": "Recheio Chocotrufa Doremus 4KG", "cat": "Recheios", "un": "balde", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 192.95, "palpite": true, "hist": []}, {"id": "c479", "cod": "479", "nome": "Recheio Chocowaffer Branco Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 149.95, "palpite": true, "hist": []}, {"id": "c8003", "cod": "8003", "nome": "Recheio Cookies Branco Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 3.0, "min": 1, "compra": 3.0, "preco": 139.95, "palpite": true, "hist": []}, {"id": "c8909", "cod": "8909", "nome": "Recheio Creme de Coco Branco Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 186.95, "palpite": true, "hist": []}, {"id": "c2087", "cod": "2087", "nome": "Recheio Creme de Paçoca Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 126.95, "palpite": true, "hist": []}, {"id": "c16381", "cod": "16381", "nome": "Recheio Creme de Valsa Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 189.95, "palpite": true, "hist": []}, {"id": "c12798", "cod": "12798", "nome": "Recheio Dorella Essencial Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 159.95, "palpite": true, "hist": []}, {"id": "c8908", "cod": "8908", "nome": "Recheio Dorella s/ Açúcar Doremus 4KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 289.95, "palpite": true, "hist": []}, {"id": "c300", "cod": "300", "nome": "Recheio Frutas Vermelhas Doremus 2KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 92.95, "palpite": true, "hist": []}, {"id": "c11653", "cod": "11653", "nome": "Recheio Leitinho Essencial Doremus 14KG", "cat": "Recheios", "un": "balde", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 459.95, "palpite": true, "hist": []}, {"id": "c13308", "cod": "13308", "nome": "Recheio Leitinho Essencial Doremus 4KG", "cat": "Recheios", "un": "balde", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 146.95, "palpite": true, "hist": []}, {"id": "c8005", "cod": "8005", "nome": "Recheio Leitinho s/ Açúcar Doremus 4KG", "cat": "Recheios", "un": "balde", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 194.7, "palpite": true, "hist": []}, {"id": "c481", "cod": "481", "nome": "Recheio Maracujá Doremus 2KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 89.95, "palpite": true, "hist": []}, {"id": "c302", "cod": "302", "nome": "Recheio Morango Doremus 2KG", "cat": "Recheios", "un": "un", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 79.95, "palpite": true, "hist": []}, {"id": "c18919", "cod": "18919", "nome": "Recheio Morango s/ Açúcar Doremus 2KG", "cat": "Recheios", "un": "un", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 79.8, "palpite": true, "hist": []}, {"id": "c18246", "cod": "18246", "nome": "Skimo Chocoskimo Essencial ao Leite Doremus 12KG", "cat": "Recheios", "un": "balde", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 334.95, "palpite": true, "hist": []}, {"id": "c18270", "cod": "18270", "nome": "Skimo Chocoskimo Essencial Branco Doremus 12KG", "cat": "Recheios", "un": "balde", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 364.95, "palpite": true, "hist": []}, {"id": "c18245", "cod": "18245", "nome": "Skimo Chocoskimo Essencial Meio Amargo Doremus 12KG", "cat": "Recheios", "un": "balde", "qtd": 1.0, "min": 0, "compra": 1.0, "preco": 374.95, "palpite": true, "hist": []}, {"id": "c18923", "cod": "18923", "nome": "Skimo Chocoskimo Essencial Pistache Doremus 4KG", "cat": "Recheios", "un": "balde", "qtd": 2.0, "min": 1, "compra": 2.0, "preco": 279.95, "palpite": true, "hist": []}]</script>
@@ -200,11 +208,13 @@ const num=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const dm=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
 const pn=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
-let items=new Map(), cfg={folga:3,cobre:30,forn:{Sorvfoods:null}}, filtro='Repor primeiro', busca='', db=null, modoLocal=false, cur=null, modo='s';
+let items=new Map(), cfg={folga:3,cobre:30,marcaDias:14,forn:{Sorvfoods:null}}, filtro='Repor primeiro', busca='', db=null, modoLocal=false, cur=null, modo='s';
 const timers={};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
 const hoje=()=>{const d=new Date();return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
 const fornDe=i=>i.forn??(i.cod?'Sorvfoods':'');
+const MARCAS=[["duas rodas","Duas Rodas"],["doremus","Doremus"],["doremax","Doremus"],["algemix","Algemix"],["fini","Fini"],["marvi","Marvi"],["jazam","Jazam"],["pro cascão","Pro Cascão"],["docile","Docile"],["mavalerio","Mavalerio"],["daal","Daal"],["du porto","Du Porto"],["vabene","Vabene"],["santa helena","Santa Helena"],["cargill","Cargill"],["adecoagro","Adecoagro"],["palm ice","Palm Ice"],["regiata","Regiata"],["ovomaltine","Ovomaltine"],["wcs","WCS"]];
+const marcaDe=i=>i.marca||(MARCAS.find(([k])=>i.nome.toLowerCase().includes(k))||[0,''])[1];
 
 /* consumo: informado (dura) ou aprendido pelas saídas */
 function consumo(i){
@@ -228,8 +238,8 @@ function calc(i){
   r.sug=c.cd>0?Math.max(1,Math.ceil(c.cd*(p.d+f+cfg.cobre)-i.qtd)):(i.compra||1);
   return r;
 }
-const ORD={zero:0,pedir:1,breve:2,pedido:3,ok:4};
-const TAG={zero:'Acabou',pedir:'Pedir hoje',breve:'Pedir nesta semana',pedido:'Pedido feito',ok:''};
+const ORD={zero:0,pedir:1,junto:2,breve:3,pedido:4,ok:5};
+const TAG={zero:'Acabou',pedir:'Pedir hoje',breve:'Pedir nesta semana',pedido:'Pedido feito',junto:'Adiantar',ok:''};
 
 function chips(){
   const all=['Repor primeiro','Só repor',...CATS];
@@ -238,42 +248,48 @@ function chips(){
 function meta(i,r){
   const parts=[`mínimo ${num(i.min)} ${esc(i.un)}${i.palpite?' <span class="pg">(palpite)</span>':''}`];
   if(r.n==='pedido')parts.push(`pedido em ${dm(i.pedidoEm)}, chega ~${dm(i.pedidoEm+r.p.d*DIA)}`);
-  if(r.c.cd>0){parts.push(`dura ~${Math.max(0,Math.round(r.resta))} dias`);if(r.n==='breve'||r.n==='ok')parts.push(`pedir até ${dm(r.pedirEm)}`)}
+  if(r.c.cd>0){parts.push(`dura ~${Math.max(0,Math.round(r.resta))} dias`);if(r.n==='breve'||r.n==='ok'||r.n==='junto')parts.push(`pedir até ${dm(r.pedirEm)}`)}
   else parts.push('<span class="pg">aprendendo consumo</span>');
   return parts.join(' · ');
 }
 function render(){
   const arr=[...items.values()], R=new Map(arr.map(i=>[i.id,calc(i)]));
   const n=i=>R.get(i.id).n;
-  const comprar=arr.filter(i=>n(i)==='zero'||n(i)==='pedir'), breve=arr.filter(i=>n(i)==='breve'), pedidos=arr.filter(i=>n(i)==='pedido');
-  $('sTot').textContent=arr.length;$('sRep').textContent=comprar.length;$('sBreve').textContent=breve.length;$('sPed').textContent=pedidos.length;
+  const comprar=arr.filter(i=>n(i)==='zero'||n(i)==='pedir');
+  const mPed=new Set(comprar.map(marcaDe).filter(Boolean));
+  arr.forEach(i=>{const r=R.get(i.id);r.junto=(r.n==='ok'||r.n==='breve')&&mPed.has(marcaDe(i))&&(r.c.cd>0?r.limite<=cfg.marcaDias:i.qtd<=i.min+1);if(r.junto)r.n='junto'});
+  const junto=arr.filter(i=>n(i)==='junto'), breve=arr.filter(i=>n(i)==='breve'), pedidos=arr.filter(i=>n(i)==='pedido');
+  $('sTot').textContent=arr.length;$('sRep').textContent=comprar.length;$('sBreve').textContent=breve.length+junto.length;$('sPed').textContent=pedidos.length;
   const b=busca.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-  let vis=arr.filter(i=>!b||i.nome.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(b));
+  let vis=arr.filter(i=>!b||(i.nome+' '+marcaDe(i)).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(b));
   if(filtro==='Só repor')vis=vis.filter(i=>n(i)!=='ok');
   else if(CATS.includes(filtro))vis=vis.filter(i=>i.cat===filtro);
   vis.sort((a,c)=>(filtro==='Repor primeiro'||filtro==='Só repor'?ORD[n(a)]-ORD[n(c)]:0)||a.nome.localeCompare(c.nome,'pt'));
   const row=i=>{const r=R.get(i.id);return `<div class="row ${r.n}" data-id="${esc(i.id)}">
     <div><button class="nm" data-act="edit">${esc(i.nome)}</button>
-    <div class="meta">${TAG[r.n]?`<span class="tag">${TAG[r.n]}</span>`:''}${meta(i,r)}</div></div>
+    <div class="meta">${TAG[r.n]?`<span class="tag">${r.n==='junto'?'Adiantar no pedido '+esc(marcaDe(i)):TAG[r.n]}</span>`:''}${meta(i,r)}</div></div>
     <div class="qt"><button data-act="menos" aria-label="Saída de 1">−</button><button class="n" data-act="mov" aria-label="Quantidade atual">${num(i.qtd)}<small>${esc(i.un)}</small></button><button data-act="mais" aria-label="Entrada de 1">+</button></div></div>`};
   let h='';
   if(CATS.includes(filtro)||busca)h=`<div class="rows">${vis.map(row).join('')}</div>`;
   else{
-    const g=[['Pedir hoje',vis.filter(i=>n(i)==='zero'||n(i)==='pedir')],['Pedir nesta semana',vis.filter(i=>n(i)==='breve')],['Já pedidos',vis.filter(i=>n(i)==='pedido')]];
+    const g=[['Pedir hoje',vis.filter(i=>n(i)==='zero'||n(i)==='pedir')],['Adiantar no mesmo pedido da marca',vis.filter(i=>n(i)==='junto')],['Pedir nesta semana',vis.filter(i=>n(i)==='breve')],['Já pedidos',vis.filter(i=>n(i)==='pedido')]];
     if(filtro!=='Só repor')g.push(...CATS.map(c=>[c,vis.filter(i=>i.cat===c&&n(i)==='ok')]));
     h=g.filter(x=>x[1].length).map(([t,l])=>`<h2>${esc(t)} <small>${l.length}</small></h2><div class="rows">${l.map(row).join('')}</div>`).join('');
   }
   $('lista').innerHTML=h||'<p class="vazio" style="background:var(--card)">Nada encontrado.</p>';
-  const li=(i,z)=>`<li class="${z?'z':''}"><span>${esc(i.nome)}</span><b>${num(R.get(i.id).sug)} ${esc(i.un)}</b></li>`;
-  comprar.sort((a,c)=>ORD[n(a)]-ORD[n(c)]||a.nome.localeCompare(c.nome,'pt'));
-  const custo=comprar.reduce((s,i)=>s+R.get(i.id).sug*(i.preco||0),0);
-  $('ctot').textContent=comprar.length?`${comprar.length} ${comprar.length>1?'itens':'item'} · cerca de ${brl(custo)}`:'';
-  $('compra').innerHTML=comprar.length?comprar.map(i=>li(i,n(i)==='zero')).join(''):'<li class="vazio">Nada para pedir hoje.</li>';
+  /* lista de compras por marca: necessários e adiantados */
+  const ped=[...comprar,...junto], custo=ped.reduce((s,i)=>s+R.get(i.id).sug*(i.preco||0),0);
+  $('ctot').textContent=ped.length?`${comprar.length} ${comprar.length>1?'itens precisam':'item precisa'}${junto.length?` + ${junto.length} para adiantar`:''} · cerca de ${brl(custo)}`:'';
+  const porMarca={};ped.forEach(i=>(porMarca[marcaDe(i)||'Sem marca']??=[]).push(i));
+  const li=i=>{const r=R.get(i.id);return `<li class="${r.n==='zero'?'z':r.n==='junto'?'adi':''}"><span>${esc(i.nome)}${r.n==='junto'?' <em>adiantar</em>':''}</span><b>${num(r.sug)} ${esc(i.un)}</b></li>`};
+  $('compra').innerHTML=ped.length?Object.entries(porMarca).sort((a,c)=>c[1].length-a[1].length).map(([m,l])=>`<li class="marca">${esc(m)}</li>`+l.sort((a,c)=>ORD[n(a)]-ORD[n(c)]||a.nome.localeCompare(c.nome,'pt')).map(li).join('')).join(''):'<li class="vazio">Nada para pedir hoje.</li>';
   $('breveL').innerHTML=breve.length?`<h3>Pedir nesta semana</h3><ul class="compra">${breve.sort((a,c)=>R.get(a.id).pedirEm-R.get(c.id).pedirEm).map(i=>`<li><span>${esc(i.nome)}</span><b>até ${dm(R.get(i.id).pedirEm)}</b></li>`).join('')}</ul>`:'';
   $('pedL').innerHTML=pedidos.length?`<h3>Já pedidos</h3><ul class="compra">${pedidos.map(i=>`<li><span>${esc(i.nome)}</span><b>chega ~${dm(i.pedidoEm+R.get(i.id).p.d*DIA)}</b></li>`).join('')}</ul>`:'';
   const apr=arr.filter(i=>R.get(i.id).c.cd>0).length;
   $('aprende').textContent=`${apr} de ${arr.length} itens já têm consumo calculado. Os outros usam o estoque mínimo até aprender. Folga: ${num(cfg.folga)} dias.`;
   $('forns').innerHTML=Object.keys(cfg.forn).map(f=>`<option>${esc(f)}</option>`).join('');
+  $('marcas').innerHTML=[...new Set(arr.map(marcaDe).filter(Boolean))].sort().map(m=>`<option>${esc(m)}</option>`).join('');
+  render.R=R;
 }
 
 /* gravação */
@@ -322,7 +338,9 @@ function info(i){
   L.push(c.cd>0?`<b>Consumo:</b> ~${num(c.cd*7)} ${esc(i.un)} por semana (${esc(c.fonte)}). Acaba por volta de ${dm(r.acaba)}.`:`<b>Consumo:</b> aprendendo (${esc(c.falta)}). Use − a cada unidade aberta.`);
   L.push(`<b>Entrega:</b> ${num(p.d)} dias (${esc(p.fonte)}). <b>Folga:</b> ${num(cfg.folga)} dias.`);
   if(i.pedidoEm)L.push(`<b>Pedido feito em ${dm(i.pedidoEm)}</b>. Quando chegar, lance a entrada e o prazo real fica registrado.`);
-  else if(c.cd>0)L.push(`<b>Pedir até:</b> ${dm(r.pedirEm)} · sugestão ${num(r.sug)} ${esc(i.un)} (cobre ${num(cfg.cobre)} dias).`);
+  const rr=render.R&&render.R.get(i.id);
+  if(rr&&rr.junto)L.push(`<b>Adiantar:</b> outro item da ${esc(marcaDe(i))} precisa ser pedido e este está perto do limite. Vale incluir no mesmo pedido.`);
+  if(!i.pedidoEm&&c.cd>0)L.push(`<b>Pedir até:</b> ${dm(r.pedirEm)} · sugestão ${num(r.sug)} ${esc(i.un)} (cobre ${num(cfg.cobre)} dias).`);
   return L.map(x=>`<p>${x}</p>`).join('');
 }
 function abrir(i,foco){
@@ -333,7 +351,7 @@ function abrir(i,foco){
   $('pedido').textContent=i?.pedidoEm?'Cancelar "pedido feito"':'Marcar "pedido feito" hoje';
   setModo('s');$('mQ').value='';
   $('fNome').value=i?.nome||'';$('fMin').value=i?i.min:1;$('fUn').value=i?.un||'un';
-  $('fForn').value=i?fornDe(i):'';$('fPrazo').value=i?.prazo>0?i.prazo:'';$('fDura').value=i?.dura>0?i.dura:'';
+  $('fForn').value=i?fornDe(i):'';$('fMarca').value=i?marcaDe(i):'';$('fMarca').placeholder='';$('fPrazo').value=i?.prazo>0?i.prazo:'';$('fDura').value=i?.dura>0?i.dura:'';
   $('fCompra').value=i?i.compra:1;$('fPreco').value=i?.preco||'';$('fCat').value=i?.cat||CATS[0];
   $('hist').innerHTML=(i?.hist||[]).map(h=>`<li>${esc(h)}</li>`).join('');
   $('dlg').showModal();
@@ -362,6 +380,7 @@ $('frm').addEventListener('submit',e=>{
   if(cur&&pn($('fMin').value)!==i.min)i.palpite=false;
   const pz=pn($('fPrazo').value);if(pz!==(i.prazo||0)){i.prazo=pz;i.prazos=[];i.prazoN=0}
   const forn=$('fForn').value.trim();if(forn&&!(forn in cfg.forn)){cfg.forn[forn]=null;saveCfg()}
+  const mk=$('fMarca').value.trim(), mg=(MARCAS.find(([k])=>nome.toLowerCase().includes(k))||[0,''])[1];i.marca=mk===mg?'':mk;
   Object.assign(i,{nome,min:pn($('fMin').value),un:$('fUn').value.trim()||'un',forn,dura:pn($('fDura').value),compra:pn($('fCompra').value),preco:pn($('fPreco').value),cat:$('fCat').value});
   const mq=$('mQ').value;let x='';
   if(cur&&mq!==''){const q=pn(mq);
@@ -374,7 +393,7 @@ $('frm').addEventListener('submit',e=>{
 
 /* ajustes */
 function abrirCfg(){
-  $('cFolga').value=cfg.folga;$('cCobre').value=cfg.cobre;$('cNovo').value='';$('cNovoP').value='';
+  $('cFolga').value=cfg.folga;$('cCobre').value=cfg.cobre;$('cMarca').value=cfg.marcaDias;$('cNovo').value='';$('cNovoP').value='';
   $('cForn').innerHTML=Object.entries(cfg.forn).map(([f,d])=>`<label>${esc(f)}<input data-f="${esc(f)}" type="number" inputmode="decimal" min="0" step="any" value="${d>0?d:''}" placeholder="7 (palpite)"></label>`).join('');
   $('cfg').showModal();
 }
@@ -382,17 +401,18 @@ $('ajustes').onclick=abrirCfg;
 $('cCancel').onclick=()=>$('cfg').close();
 $('cfgF').addEventListener('submit',e=>{
   e.preventDefault();
-  cfg.folga=Math.max(0,pn($('cFolga').value));cfg.cobre=Math.max(1,pn($('cCobre').value)||30);
+  cfg.folga=Math.max(0,pn($('cFolga').value));cfg.cobre=Math.max(1,pn($('cCobre').value)||30);cfg.marcaDias=Math.max(0,pn($('cMarca').value));
   $('cForn').querySelectorAll('input').forEach(n=>{cfg.forn[n.dataset.f]=pn(n.value)||null});
   const nv=$('cNovo').value.trim();if(nv)cfg.forn[nv]=pn($('cNovoP').value)||null;
   saveCfg();$('cfg').close();render();toast('Ajustes salvos');
 });
 
 $('copiar').onclick=async()=>{
-  const lst=[...items.values()].map(i=>[i,calc(i)]).filter(([i,r])=>r.n==='zero'||r.n==='pedir');
+  render();const R=render.R;
+  const lst=[...items.values()].filter(i=>['zero','pedir','junto'].includes(R.get(i.id).n));
   if(!lst.length){toast('Nada para pedir hoje');return}
-  const g={};lst.forEach(([i,r])=>{(g[fornDe(i)||'Sem fornecedor']??=[]).push(`- ${i.nome}: ${num(r.sug)} ${i.un}${i.qtd<=0?' (acabou)':''}`)});
-  const txt='*Compras Nuvi* '+new Date().toLocaleDateString('pt-BR')+'\n'+Object.entries(g).map(([f,l])=>`\n*${f}*\n`+l.join('\n')).join('\n');
+  const g={};lst.forEach(i=>{const r=R.get(i.id);(g[marcaDe(i)||'Sem marca']??=[]).push(`- ${i.nome}: ${num(r.sug)} ${i.un}${i.qtd<=0?' (acabou)':r.n==='junto'?' (adiantar)':''}`)});
+  const txt='*Compras Nuvi* '+new Date().toLocaleDateString('pt-BR')+'\n'+Object.entries(g).map(([m,l])=>`\n*${m}*\n`+l.join('\n')).join('\n');
   try{await navigator.clipboard.writeText(txt);toast('Lista copiada')}catch(e){toast('Não deu para copiar neste aparelho')}
 };
 
