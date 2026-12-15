@@ -1,0 +1,402 @@
+{
+ "data": "2026-12-15",
+ "obs": "Quantidades originais do estoque inicial (nota NF 25.773). Para restaurar, use 'Desfazer zerar' nos Ajustes ou copie estes valores.",
+ "itens": {
+  "c868": {
+   "nome": "Amendoim Granulado Daal 1.01KG",
+   "qtd": 3.0
+  },
+  "c3412": {
+   "nome": "Aqua 5 Plus Duas Rodas 1KG",
+   "qtd": 3.0
+  },
+  "c18962": {
+   "nome": "Base Premium p/ Sorvete Açaí s/ Açúcar Doremus 1KG",
+   "qtd": 3.0
+  },
+  "c553": {
+   "nome": "Canudinho Biju Baunilha Marvi 1KG",
+   "qtd": 1.0
+  },
+  "c396": {
+   "nome": "Canudinho Biju Rech Chocolate Marvi 2KG",
+   "qtd": 1.0
+  },
+  "c108": {
+   "nome": "Cascão M Pro Cascão 120UN",
+   "qtd": 2.0
+  },
+  "c311": {
+   "nome": "Casquinha Biscoito Doce Marvi 3.15KG (aprox. 300UN)",
+   "qtd": 2.0
+  },
+  "c13344": {
+   "nome": "Cereal Coloreti Ball ao Leite Jazam 2.5KG",
+   "qtd": 1.0
+  },
+  "c13347": {
+   "nome": "Cereal Coloreti Mini Ball Misto Jazam 3KG",
+   "qtd": 1.0
+  },
+  "c109": {
+   "nome": "Cestinha Iii Pro Cascão 120UN",
+   "qtd": 2.0
+  },
+  "c2955": {
+   "nome": "Cobertura Abacaxi Duas Rodas 1.3KG",
+   "qtd": 6.0
+  },
+  "c17674": {
+   "nome": "Cobertura Banana Fini 1KG",
+   "qtd": 3.0
+  },
+  "c17675": {
+   "nome": "Cobertura Beijos Morango Fini 1KG",
+   "qtd": 3.0
+  },
+  "c167": {
+   "nome": "Cobertura Caramelo Duas Rodas 1.3KG",
+   "qtd": 2.0
+  },
+  "c9564": {
+   "nome": "Cobertura Chiclete Kids Duas Rodas 1.3KG",
+   "qtd": 5.0
+  },
+  "c3687": {
+   "nome": "Cobertura Chocolate Du Porto 6.8KG",
+   "qtd": 2.0
+  },
+  "c281": {
+   "nome": "Cobertura Chocolate Duas Rodas 1.3KG",
+   "qtd": 3.0
+  },
+  "c17673": {
+   "nome": "Cobertura Dentadura Fini 1KG",
+   "qtd": 3.0
+  },
+  "c169": {
+   "nome": "Cobertura Doce de Leite Duas Rodas 1.3KG",
+   "qtd": 6.0
+  },
+  "c171": {
+   "nome": "Cobertura Limão Duas Rodas 1.3KG",
+   "qtd": 7.0
+  },
+  "c174": {
+   "nome": "Cobertura Morango c/ Polpa Duas Rodas 1.3KG",
+   "qtd": 2.0
+  },
+  "c390": {
+   "nome": "Cobertura Morango Du Porto 6.8KG",
+   "qtd": 1.0
+  },
+  "c176": {
+   "nome": "Cobertura Uva Duas Rodas 1.3KG",
+   "qtd": 6.0
+  },
+  "c1146": {
+   "nome": "Colher Sobremesa Reforçada Colorida Wcs 3.4KG Aprox. 1000UN",
+   "qtd": 1.0
+  },
+  "c7632": {
+   "nome": "Coloreti Mini Sortido Jazam 5KG",
+   "qtd": 1.0
+  },
+  "c1258": {
+   "nome": "Cookies Granulado Chocolate Vabene 1KG",
+   "qtd": 1.0
+  },
+  "c8243": {
+   "nome": "Docigoma Sino Sortido Docile 1KG",
+   "qtd": 3.0
+  },
+  "c371": {
+   "nome": "Emulsificante Emustab Dr Duas Rodas 10KG",
+   "qtd": 1.0
+  },
+  "c18861": {
+   "nome": "Farinha Paçoquita Santa Helena 5KG",
+   "qtd": 1.0
+  },
+  "c96": {
+   "nome": "Fini Amoras 500GR",
+   "qtd": 3.0
+  },
+  "c101": {
+   "nome": "Fini Beijos de Morango 500GR",
+   "qtd": 3.0
+  },
+  "c98": {
+   "nome": "Fini Dentaduras 500GR",
+   "qtd": 3.0
+  },
+  "c99": {
+   "nome": "Fini Minhocas Brilho 500GR",
+   "qtd": 3.0
+  },
+  "c14719": {
+   "nome": "Gelatina Mix Docile 1KG",
+   "qtd": 2.0
+  },
+  "c92": {
+   "nome": "Glucose Em Po Cargill 25KG (de Milho)",
+   "qtd": 2.0
+  },
+  "c3168": {
+   "nome": "Granulado Colorido Crocante Mavalerio 1.01KG",
+   "qtd": 3.0
+  },
+  "c332": {
+   "nome": "Granulado Crocante Mavalerio 1.01KG",
+   "qtd": 6.0
+  },
+  "c15526": {
+   "nome": "Leite Em Po Integral Adecoagro 25KG",
+   "qtd": 3.0
+  },
+  "c12373": {
+   "nome": "Liga Doregel Bl 5 Doremus 1KG",
+   "qtd": 3.0
+  },
+  "c219": {
+   "nome": "Liga Neutra Doreliga Doremus 1KG",
+   "qtd": 3.0
+  },
+  "c8232": {
+   "nome": "Maxmallows Twist Recheado Baunilha c/ Morango Unicórnio Docile 220GR",
+   "qtd": 4.0
+  },
+  "c18496": {
+   "nome": "Óleo de Palma Palm Ice Saude 20KG",
+   "qtd": 2.0
+  },
+  "c18654": {
+   "nome": "Óleo de Palmiste Refinado Regiata 14.5KG",
+   "qtd": 1.0
+  },
+  "c1358": {
+   "nome": "Ovomaltine Extra Crocante 750GR",
+   "qtd": 2.0
+  },
+  "c306": {
+   "nome": "Pasta Banana Doremus 1KG",
+   "qtd": 1.0
+  },
+  "c3734": {
+   "nome": "Pasta Cafe Doremus 1KG",
+   "qtd": 1.0
+  },
+  "c223": {
+   "nome": "Pasta Coco Doremus 1KG",
+   "qtd": 2.0
+  },
+  "c307": {
+   "nome": "Pasta Creme Americano Doremus 1KG",
+   "qtd": 1.0
+  },
+  "c3733": {
+   "nome": "Pasta Leite Condensado Doremus 1KG",
+   "qtd": 2.0
+  },
+  "c3735": {
+   "nome": "Pasta Menta Doremus 1KG",
+   "qtd": 2.0
+  },
+  "c310": {
+   "nome": "Pasta Pistache Doremus 1KG",
+   "qtd": 1.0
+  },
+  "c3248": {
+   "nome": "Pó Abacaxi Doremax 1KG",
+   "qtd": 2.0
+  },
+  "c119": {
+   "nome": "Pó Blue Ice Algemix 1KG",
+   "qtd": 2.0
+  },
+  "c11651": {
+   "nome": "Pó Bombom Doremax 1KG",
+   "qtd": 2.0
+  },
+  "c6679": {
+   "nome": "Pó Brigadeiro Imperial Doremus 1KG",
+   "qtd": 1.0
+  },
+  "c186": {
+   "nome": "Pó Chiclete Tutti Frutti Algemix 1KG",
+   "qtd": 2.0
+  },
+  "c225": {
+   "nome": "Pó Chocolate Branco Doremax 1KG",
+   "qtd": 2.0
+  },
+  "c2387": {
+   "nome": "Pó Chocolate Premium Doremus 1KG",
+   "qtd": 1.0
+  },
+  "c303": {
+   "nome": "Pó Chocolate Suíço Doremax 1KG",
+   "qtd": 2.0
+  },
+  "c2385": {
+   "nome": "Pó Chocotine Doremus 1KG",
+   "qtd": 2.0
+  },
+  "c126": {
+   "nome": "Pó Coco Queimado Algemix 800GR",
+   "qtd": 2.0
+  },
+  "c150": {
+   "nome": "Pó Doce de Leite Gold Algemix 1KG",
+   "qtd": 2.0
+  },
+  "c11447": {
+   "nome": "Pó Dorella Doremax 1KG",
+   "qtd": 1.0
+  },
+  "c3802": {
+   "nome": "Pó Groselha Tropical Duas Rodas 1KG",
+   "qtd": 2.0
+  },
+  "c129": {
+   "nome": "Pó Iogurte Algemix 1KG",
+   "qtd": 2.0
+  },
+  "c3249": {
+   "nome": "Pó Limão Galego Doremax 1KG",
+   "qtd": 2.0
+  },
+  "c18549": {
+   "nome": "Pó Maracujá Doremax Doremus 1KG",
+   "qtd": 2.0
+  },
+  "c5721": {
+   "nome": "Pó Marshmallow Algemix 1KG",
+   "qtd": 2.0
+  },
+  "c3250": {
+   "nome": "Pó Milho Verde Doremax 1KG",
+   "qtd": 2.0
+  },
+  "c149": {
+   "nome": "Pó Morango Premium Algemix 1KG",
+   "qtd": 3.0
+  },
+  "c229": {
+   "nome": "Pó Nata Doremax 1KG",
+   "qtd": 2.0
+  },
+  "c378": {
+   "nome": "Pó Pinta Lingua Azul Tropical Duas Rodas 1KG",
+   "qtd": 1.0
+  },
+  "c144": {
+   "nome": "Pó Uva Algemix 1KG",
+   "qtd": 1.0
+  },
+  "c3635": {
+   "nome": "Pó Uva Tropical Duas Rodas 1KG",
+   "qtd": 2.0
+  },
+  "c299": {
+   "nome": "Recheio Amarena Doremus 2KG",
+   "qtd": 1.0
+  },
+  "c1219": {
+   "nome": "Recheio Caramelo Cream Doremus 4KG",
+   "qtd": 1.0
+  },
+  "c2088": {
+   "nome": "Recheio Chiclete Doremus 4KG",
+   "qtd": 2.0
+  },
+  "c11245": {
+   "nome": "Recheio Choco Buenissimo Doremus 4KG",
+   "qtd": 1.0
+  },
+  "c1415": {
+   "nome": "Recheio Choco Crokante Doremus 4KG",
+   "qtd": 1.0
+  },
+  "c290": {
+   "nome": "Recheio Chocotine Doremus 4KG",
+   "qtd": 2.0
+  },
+  "c289": {
+   "nome": "Recheio Chocotrufa Doremus 4KG",
+   "qtd": 2.0
+  },
+  "c479": {
+   "nome": "Recheio Chocowaffer Branco Doremus 4KG",
+   "qtd": 1.0
+  },
+  "c8003": {
+   "nome": "Recheio Cookies Branco Doremus 4KG",
+   "qtd": 3.0
+  },
+  "c8909": {
+   "nome": "Recheio Creme de Coco Branco Doremus 4KG",
+   "qtd": 1.0
+  },
+  "c2087": {
+   "nome": "Recheio Creme de Paçoca Doremus 4KG",
+   "qtd": 1.0
+  },
+  "c16381": {
+   "nome": "Recheio Creme de Valsa Doremus 4KG",
+   "qtd": 1.0
+  },
+  "c12798": {
+   "nome": "Recheio Dorella Essencial Doremus 4KG",
+   "qtd": 1.0
+  },
+  "c8908": {
+   "nome": "Recheio Dorella s/ Açúcar Doremus 4KG",
+   "qtd": 1.0
+  },
+  "c300": {
+   "nome": "Recheio Frutas Vermelhas Doremus 2KG",
+   "qtd": 1.0
+  },
+  "c11653": {
+   "nome": "Recheio Leitinho Essencial Doremus 14KG",
+   "qtd": 1.0
+  },
+  "c13308": {
+   "nome": "Recheio Leitinho Essencial Doremus 4KG",
+   "qtd": 2.0
+  },
+  "c8005": {
+   "nome": "Recheio Leitinho s/ Açúcar Doremus 4KG",
+   "qtd": 1.0
+  },
+  "c481": {
+   "nome": "Recheio Maracujá Doremus 2KG",
+   "qtd": 1.0
+  },
+  "c302": {
+   "nome": "Recheio Morango Doremus 2KG",
+   "qtd": 2.0
+  },
+  "c18919": {
+   "nome": "Recheio Morango s/ Açúcar Doremus 2KG",
+   "qtd": 1.0
+  },
+  "c18246": {
+   "nome": "Skimo Chocoskimo Essencial ao Leite Doremus 12KG",
+   "qtd": 2.0
+  },
+  "c18270": {
+   "nome": "Skimo Chocoskimo Essencial Branco Doremus 12KG",
+   "qtd": 1.0
+  },
+  "c18245": {
+   "nome": "Skimo Chocoskimo Essencial Meio Amargo Doremus 12KG",
+   "qtd": 1.0
+  },
+  "c18923": {
+   "nome": "Skimo Chocoskimo Essencial Pistache Doremus 4KG",
+   "qtd": 2.0
+  }
+ }
+}
