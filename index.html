@@ -447,6 +447,21 @@ function usarLocal(){
   $('status').textContent=window.claude?'Sem conexão com o servidor: as mudanças ficam salvas só neste aparelho.':'O estoque fica salvo só neste aparelho (neste navegador).';render();
 }
 const tmo=setTimeout(usarLocal,12000);
+/* lançamentos antigos guardados só neste aparelho: oferece enviar para a nuvem */
+let localChecado=false;
+function checarLocal(){
+  if(localChecado||modoLocal||!db||!db.online)return;localChecado=true;
+  let l=null;try{l=JSON.parse(localStorage.getItem('nuvi-estoque'))}catch(e){}
+  if(!Array.isArray(l)||localStorage.getItem('nuvi-local-resolvido')==='1')return;
+  const novos=l.filter(i=>{const c=items.get(i.id);return !c||(i.movs||[]).length>(c.movs||[]).length||(i.hist||[]).length>(c.hist||[]).length});
+  if(!novos.length)return;
+  const b=document.createElement('div');
+  b.style.cssText='background:#fdd470;color:#4a1005;padding:12px 16px;border-radius:14px;margin:12px auto;max-width:880px;font-weight:600;line-height:1.4';
+  b.innerHTML=`Este aparelho tem lançamentos de ${novos.length} ite${novos.length>1?'ns':'m'} que ainda não estão na nuvem. <button id="lEnv" style="margin:6px 6px 0 0;padding:8px 14px;border:0;border-radius:999px;background:#4a1005;color:#fde9c9;font-weight:700">Enviar para a nuvem</button><button id="lIgn" style="margin-top:6px;padding:8px 14px;border:0;border-radius:999px;background:transparent;color:#4a1005;text-decoration:underline">Ignorar</button>`;
+  const alvo=$('status').parentElement;alvo.insertBefore(b,$('status'));
+  $('lEnv').onclick=()=>{novos.forEach(i=>{const v=JSON.parse(JSON.stringify(i));items.set(v.id,v);persist(v,true)});localStorage.setItem('nuvi-local-resolvido','1');b.remove();render();toast('Enviado para a nuvem')};
+  $('lIgn').onclick=()=>{localStorage.setItem('nuvi-local-resolvido','1');b.remove()};
+}
 const FB='https://nuvi-estoque-default-rtdb.firebaseio.com';
 /* banco online (Firebase): o mesmo estoque em qualquer computador */
 function fbDb(base){
@@ -495,7 +510,7 @@ function fbDb(base){
     for(const id in timers){if(timers[id]&&items.has(id))m.set(id,items.get(id))}
     items=m;
     $('status').textContent=m.size?'Salvo na nuvem: o que mudar aqui aparece no celular e no computador.':'Nenhum item cadastrado ainda. Use “+ Novo item”.';
-    render();
+    render();checarLocal();
   },()=>{clearTimeout(tmo);usarLocal()});
 })();
 }
