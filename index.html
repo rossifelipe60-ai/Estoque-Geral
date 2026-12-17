@@ -447,8 +447,45 @@ function usarLocal(){
   $('status').textContent=window.claude?'Sem conexão com o servidor: as mudanças ficam salvas só neste aparelho.':'O estoque fica salvo só neste aparelho (neste navegador).';render();
 }
 const tmo=setTimeout(usarLocal,12000);
+const FB='https://nuvi-estoque-default-rtdb.firebaseio.com';
+/* banco online (Firebase): o mesmo estoque em qualquer computador */
+function fbDb(base){
+  const url=p=>base+'/'+p+'.json';
+  const ok=r=>{if(!r.ok)throw new Error(r.status);return r};
+  const setIn=(o,parts,v)=>{let c=o;for(let k=0;k<parts.length-1;k++){if(c[parts[k]]==null||typeof c[parts[k]]!=='object')c[parts[k]]={};c=c[parts[k]]}c[parts[parts.length-1]]=v};
+  const norm=v=>{v=JSON.parse(JSON.stringify(v));['hist','movs','prazos'].forEach(k=>{if(v[k]==null)v[k]=[];else if(!Array.isArray(v[k]))v[k]=Object.values(v[k])});return v};
+  return{
+    doc:p=>({set:o=>fetch(url(p),{method:'PUT',body:JSON.stringify(o)}).then(ok),delete:()=>fetch(url(p),{method:'DELETE'}).then(ok)}),
+    collection:name=>({onSnapshot(cb,err){
+      let cache={},got=false;const es=new EventSource(url(name));
+      const emit=()=>{got=true;cb({docs:Object.entries(cache).filter(([,v])=>v&&typeof v==='object').map(([id,v])=>({id,data:()=>norm(v)}))})};
+      const onData=e=>{
+        const m=JSON.parse(e.data),parts=(m.path||'/').split('/').filter(Boolean);
+        if(e.type==='put'){if(!parts.length)cache=m.data||{};else setIn(cache,parts,m.data)}
+        else if(m.data)for(const k in m.data)setIn(cache,[...parts,...k.split('/')],m.data[k]);
+        emit();
+      };
+      es.addEventListener('put',onData);es.addEventListener('patch',onData);
+      es.onerror=()=>{if(!got){es.close();err&&err()}};
+    }})
+  };
+}
 (async()=>{
-  try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}
+  try{
+    const r=await fetch(FB+'/itens.json?shallow=true',{signal:AbortSignal.timeout(6000)});
+    if(r.ok){
+      if(await r.json()===null&&window.claude){ /* banco online vazio: copia o estoque que estava salvo no Claude (uma vez) */
+        try{
+          const src=await window.claude.use('db');
+          const copia=async nome=>{const o={};await new Promise((ok,no)=>{let f=0;src.collection(nome).onSnapshot(s=>{if(f++)return;s.docs.forEach(d=>{o[d.id]=JSON.parse(JSON.stringify(d.data()))});ok()},no)});return o};
+          const it=await copia('itens'),cf=await copia('config');
+          if(Object.keys(it).length){await fetch(FB+'/itens.json',{method:'PUT',body:JSON.stringify(it)});if(cf.geral)await fetch(FB+'/config/geral.json',{method:'PUT',body:JSON.stringify(cf.geral)})}
+        }catch(e){}
+      }
+      db=fbDb(FB);db.online=true
+    }
+  }catch(e){}
+  if(!db){try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}}
   if(!db){clearTimeout(tmo);usarLocal();return}
   db.collection('config').onSnapshot(snap=>{if(modoLocal)return;const d=snap.docs.find(x=>x.id==='geral');if(d){mixCfg(d.data());render()}},()=>{});
   db.collection('itens').onSnapshot(snap=>{
