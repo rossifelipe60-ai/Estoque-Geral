@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estoque Fábrica</title>
+<meta name="claude:search" content="Controle de estoque da fábrica de picolés com leitor de código de barras. Registra produção, dá baixa para os freezers da loja e mostra o saldo de cada sabor. Visual de cartaz de sorveteria.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Mesmo visual do Caixa de Picolés: sabores à esquerda, total à direita */
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light;--ink:#4a1005;--bg:#fde6c4;--yellow:#fdd470;--card:linear-gradient(#fff4e2,#fde7c2);--shadow:0 4px 10px #b0702a33,inset 0 1px 0 #fff;--pink:#c92a52;--green:#0c7a72;--red:#b3202a}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.4 Nunito,"Segoe UI",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
+h1{width:max-content;max-width:100%;margin:0 auto 14px;padding:2px 40px;font-size:40px;font-weight:900;line-height:1.3;border-radius:99px;background:var(--card);box-shadow:var(--shadow);text-align:center}
+h2{margin:18px 0 8px;font-size:22px;font-weight:900}
+button,input,select{font:800 16px Nunito,"Segoe UI",sans-serif;color:var(--ink)}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #1c8f88;outline-offset:2px}
+input,select{background:#fff;border:2px solid #e9bd7e;border-radius:99px;height:44px;padding:0 16px}
+.modos{display:flex;justify-content:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.modos button{border:0;border-radius:99px;padding:11px 22px;background:var(--card);box-shadow:var(--shadow)}
+.modos button[aria-pressed="true"]{background:var(--yellow);outline:4px solid var(--ink)}
+.scan{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px;padding:12px 18px;border-radius:30px;background:var(--card);box-shadow:var(--shadow)}
+.scan label{display:flex;flex-direction:column;gap:3px;font-weight:900;font-size:14px}
+.scan .cod{flex:1 1 220px}
+.scan .qtd input{width:110px;text-align:center}
+#msg{flex-basis:100%;min-height:1.4em;font-weight:800}
+#msg.ok{color:var(--green)}#msg.err{color:var(--red)}
+#escolha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:12px 18px;border-radius:24px;background:var(--yellow);outline:4px solid var(--ink)}
+#escolha button{border:0;border-radius:99px;padding:10px 18px;background:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filtros input{flex:1 1 220px;height:54px;font-size:19px;border:3px solid var(--ink)}
+.filtros select{height:54px}
+#limpar{border:0;border-radius:99px;padding:0 20px;background:var(--ink);color:#fff}
+#achados{flex-basis:100%;padding:10px 18px;border-radius:20px;background:var(--yellow);font-size:18px;font-weight:900}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:10px;align-items:center;border-radius:30px;background:var(--card);box-shadow:var(--shadow);padding-right:12px}
+.nome{align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-height:62px;padding:6px 20px;border-radius:30px;color:#fff;font-size:18px;font-weight:900;line-height:1.2}
+.nome small{font-size:12px;font-weight:700;opacity:.9;overflow-wrap:anywhere}
+.saldo{text-align:center;font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.saldo small{display:block;font-size:11px}
+.row.zero .saldo{opacity:.35}
+.lanca{display:flex;gap:6px}
+.lanca input{width:78px;text-align:center;padding:0 6px}
+.lanca button{width:96px;height:44px;border:0;border-radius:99px;background:var(--ink);color:#fff}
+.row.flash{animation:fl .8s}
+@keyframes fl{from{box-shadow:0 0 0 6px #1fbcb0}to{box-shadow:var(--shadow)}}
+@media(prefers-reduced-motion:reduce){.row.flash{animation:none}}
+aside{position:sticky;top:12px;background:var(--ink);color:#fff;border-radius:30px;padding:20px;text-align:center;box-shadow:0 8px 20px #4a100555;max-height:calc(100vh - 24px);overflow:auto}
+.big{font-size:52px;font-weight:900;line-height:1.1;color:var(--yellow);font-variant-numeric:tabular-nums}
+.linha{display:flex;justify-content:space-between;gap:8px;margin-top:6px;text-align:left;font-size:15px}
+.linha b{font-variant-numeric:tabular-nums}
+.bloco{margin-top:14px;padding-top:8px;border-top:2px solid #ffffff2b}
+#desfazer{width:100%;min-height:48px;margin-top:14px;border:0;border-radius:99px;background:var(--pink);color:#fff}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:2px solid #e9bd7e66}
+li small{display:block;font-weight:600}
+li b{white-space:nowrap}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static;grid-row:1;max-height:none;padding:14px}.big{font-size:40px}#grupos{display:none}}
+@media(max-width:560px){h1{font-size:28px;padding-inline:22px}.row{grid-template-columns:minmax(0,1fr) 72px;padding:0 0 8px}.row .saldo{padding-right:8px}.lanca{grid-column:1/-1;justify-content:flex-end;padding-right:10px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Estoque Fábrica</h1>
+
+  <div class="filtros" role="search">
+    <input id="busca" type="search" autocomplete="off" placeholder="🔍 Buscar sabor (ex.: limão, leite coco)" aria-label="Buscar sabor">
+    <select id="filtro" aria-label="Mostrar grupo"><option value="">Todos os grupos</option><option value="*">Só com estoque</option></select>
+    <button id="limpar" type="button" hidden>Limpar busca</button>
+    <div id="achados" role="status" hidden></div>
+  </div>
+
+  <div class="modos" role="group" aria-label="O que você está fazendo">
+    <button data-modo="p" aria-pressed="true">+ Produção (entrada)</button>
+    <button data-modo="s" aria-pressed="false">− Baixa para a loja</button>
+    <button data-modo="a" aria-pressed="false">= Contagem (corrigir)</button>
+  </div>
+
+  <div class="scan">
+    <label class="cod">Bipe o código de barras<input id="codigo" autocomplete="off" inputmode="numeric" placeholder="Passe o leitor ou digite e aperte Enter"></label>
+    <label class="qtd">Qtd. por bipe<input id="vezes" type="number" min="1" step="1" value="1"></label>
+    <div id="msg" role="status">Carregando o estoque…</div>
+  </div>
+  <div id="escolha" hidden></div>
+
+  <div class="grid">
+    <div>
+      <div id="lista"></div>
+      <h2>Últimas movimentações</h2>
+      <ul id="hist"></ul>
+    </div>
+    <aside>
+      <div>Unidades em estoque</div>
+      <div class="big" id="total">–</div>
+      <div class="linha"><span>Entrou hoje</span><b id="hojeP">–</b></div>
+      <div class="linha"><span>Foi para a loja hoje</span><b id="hojeS">–</b></div>
+      <div class="bloco" id="grupos"></div>
+      <button id="desfazer" disabled>Desfazer último lançamento</button>
+    </aside>
+  </div>
+</main>
+
+<!-- Ao mudar o produtos.js, aumente o número para o navegador não usar a lista antiga -->
+<script src="produtos.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("pt-BR");
+const eu = Math.random().toString(36).slice(2);
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const semAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const limpo = c => c.replace(/\s/g, "").replace(/^0+/, "");
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function msg(t, c){ $("msg").textContent = t; $("msg").className = c || ""; }
+
+const PRODUTOS = [];
+const PORCODIGO = new Map();
+// Produto que mudou de nome continua com o mesmo estoque
+const ID_ANTIGO = {"picole-agua-generico": "picole-fruta-generico"};
+CATALOGO.forEach(g => g.itens.forEach(([nome, codigos, interno, porBipe]) => {
+  const slug = semAcento(nome).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const p = {id: ID_ANTIGO[slug] || slug, nome,codigos, interno, porBipe: porBipe || 1, grupo: g.grupo, cor: g.cor};
+  PRODUTOS.push(p);
+  [...codigos, interno].forEach(c => { const k = limpo(c); PORCODIGO.set(k, [...(PORCODIGO.get(k) || []), p]); });
+}));
+const porId = new Map(PRODUTOS.map(p => [p.id, p]));
+
+let col = null, pronto = false, modo = "p";
+let banco = new Map();          // id -> documento salvo
+const fila = new Map();         // id -> lançamentos ainda não salvos
+const ocupado = new Set();
+const feitos = [];              // para o botão Desfazer
+const linhas = new Map();
+
+const salvo = id => Number((banco.get(id) || {}).saldo) || 0;
+const aplicado = (saldo, op) => op.t === "p" ? saldo + op.n : op.t === "s" ? saldo - op.n : op.n;
+const saldoDe = id => (fila.get(id) || []).reduce(aplicado, salvo(id));
+
+function beep(f){
+  try{ const a = beep.a || (beep.a = new AudioContext()), o = a.createOscillator(), g = a.createGain();
+    o.frequency.value = f; g.gain.value = .08; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .12); }catch(e){}
+}
+function erro(t){ msg(t, "err"); beep(300); }
+
+// t: "p" produção, "s" baixa, "a" contagem. n negativo em p/s significa estorno.
+function lancar(p, t, n, desfazendo){
+  if(!pronto){ erro("O estoque ainda está carregando."); return false; }
+  const antes = saldoDe(p.id), depois = aplicado(antes, {t, n});
+  if(depois < 0){ erro(`${p.nome}: só há ${fmt(antes)} em estoque.`); return false; }
+  fila.set(p.id, [...(fila.get(p.id) || []), {t, n}]);
+  if(!desfazendo) feitos.push({id: p.id, t, n, antes});
+  const oque = desfazendo ? "Desfeito" : t === "p" ? `+${fmt(n)}` : t === "s" ? `−${fmt(n)}` : "Contagem";
+  msg(`${oque} · ${p.nome} · agora ${fmt(depois)} em estoque`, "ok"); beep(1200);
+  render();
+  const r = linhas.get(p.id).r; r.classList.remove("flash"); void r.offsetWidth; r.classList.add("flash");
+  salvar(p.id);
+  return true;
+}
+
+// Grava um sabor por vez, com trava, para dois aparelhos não apagarem a contagem um do outro
+async function salvar(id){
+  if(ocupado.has(id)) return;
+  ocupado.add(id);
+  let tentativas = 0;
+  while((fila.get(id) || []).length){
+    try{
+      const ref = col.doc(id);
+      const trava = await ref.acquire({holder: eu, ttlMs: 3000});
+      if(!trava.acquired){
+        if(++tentativas > 8) throw new Error("ocupado");
+        await espera(800); continue;
+      }
+      const d = (await ref.get()).data() || {};
+      let saldo = Number(d.saldo) || 0;
+      const dias = {...(d.dias || {})}, hist = [...(d.hist || [])], agora = Date.now(), hoje = ymd(new Date());
+      let recusados = 0;
+      const lote = fila.get(id);
+      for(const op of lote){
+        const novo = aplicado(saldo, op);
+        if(novo < 0){ recusados++; continue; }
+        const delta = novo - saldo; saldo = novo;
+        if(op.t !== "a"){ const dia = {p: 0, s: 0, ...dias[hoje]}; dia[op.t] += op.n; dias[hoje] = dia; }
+        const u = hist[0];
+        // bipes seguidos do mesmo tipo viram uma linha só no histórico
+        if(u && u.t === op.t && op.t !== "a" && agora - u.em < 120000) hist[0] = {t: op.t, d: u.d + delta, em: agora};
+        else hist.unshift({t: op.t, d: delta, em: agora});
+      }
+      const recentes = Object.fromEntries(Object.entries(dias).sort().slice(-90));
+      const doc = {saldo, dias: recentes, hist: hist.slice(0, 200)};
+      banco.set(id, doc);   // já aparece na tela enquanto grava
+      await ref.set(doc);
+      fila.set(id, (fila.get(id) || []).slice(lote.length));
+      if(recusados) erro(`${porId.get(id).nome}: uma baixa não entrou porque o estoque acabou em outro aparelho.`);
+    }catch(e){
+      if(e && e.code === "conflito" && ++tentativas <= 8){ await espera(300); continue; }
+      fila.set(id, []);
+      erro(`NÃO SALVOU: ${porId.get(id).nome}. ` + (e && e.code === "invalid_argument" ? "Você não tem permissão para alterar o estoque." : "Confira a internet e lance de novo."));
+    }
+  }
+  ocupado.delete(id);
+  render();
+}
+
+function vezes(){ const n = Number($("vezes").value); return Number.isInteger(n) && n > 0 && n <= 100000 ? n : 1; }
+function bipar(p){
+  if(modo === "a"){
+    $("busca").value = ""; $("filtro").value = ""; render();
+    const k = linhas.get(p.id); k.r.scrollIntoView({block: "center"}); k.inp.focus();
+    msg(`${p.nome}: digite quantos você contou e aperte Enter.`, "ok");
+    return;
+  }
+  if(lancar(p, modo, vezes() * p.porBipe)) $("vezes").value = 1;
+}
+function scan(bruto){
+  const c = limpo(bruto);
+  if(!c) return;
+  $("escolha").hidden = true;
+  const achados = PORCODIGO.get(c);
+  if(!achados){ erro("Código não cadastrado: " + bruto.trim()); return; }
+  if(achados.length === 1){ bipar(achados[0]); return; }
+  // mesmo código em várias embalagens (ex.: genérica): quem está bipando escolhe o sabor
+  $("escolha").replaceChildren(el("span", null, "Qual é o sabor?"), ...achados.map(p => {
+    const b = el("button", null, p.nome);
+    b.onclick = () => { $("escolha").hidden = true; $("codigo").focus(); bipar(p); };
+    return b;
+  }));
+  $("escolha").hidden = false; $("escolha").scrollIntoView({block: "nearest"});
+  msg("Escolha o sabor nos botões abaixo."); beep(600);
+}
+
+function criarLinha(p){
+  const r = el("div", "row"), nome = el("div", "nome", p.nome);
+  nome.style.background = p.cor;
+  nome.append(el("small", null, (p.codigos[0] || "sem código de barras") +(p.porBipe > 1 ? ` · 1 bipe = ${p.porBipe} un.` : "")));
+  const saldo = el("div", "saldo"), num = el("span");
+  saldo.append(num, el("small", null, "em estoque"));
+  const f = el("form", "lanca"), inp = el("input"), b = el("button");
+  Object.assign(inp, {type: "number", min: "0", step: "1", inputMode: "numeric", id: "q-" + p.id, placeholder: "Qtd"});
+  inp.setAttribute("aria-label", "Quantidade de " + p.nome);
+  f.append(inp, b);
+  f.onsubmit = ev => {
+    ev.preventDefault();
+    const n = Number(inp.value);
+    if(inp.value === "" || !Number.isInteger(n) || n < 0 || n > 100000 || (modo !== "a" && n === 0)){ erro("Digite a quantidade."); inp.focus(); return; }
+    if(lancar(p, modo, n)) inp.value = "";
+  };
+  r.append(nome, saldo, f);
+  linhas.set(p.id, {r, num, inp, b});
+  return r;
+}
+
+const secoes = CATALOGO.map(g => {
+  const s = el("section"), rows = el("div", "rows");
+  s.append(el("h2", null, g.grupo), rows);
+  PRODUTOS.filter(p => p.grupo === g.grupo).forEach(p => rows.append(criarLinha(p)));
+  $("lista").append(s);
+  $("filtro").append(new Option(g.grupo, g.grupo));
+  return {grupo: g.grupo, s};
+});
+
+function render(){
+  const busca = semAcento($("busca").value.trim()), filtro = $("filtro").value, hoje = ymd(new Date());
+  const palavras = busca.split(/\s+/).filter(Boolean);
+  let total = 0, p0 = 0, s0 = 0, qtdAchados = 0, somaAchados = 0;
+  const porGrupo = new Map(), movs = [], visiveis = new Set();
+  for(const p of PRODUTOS){
+    const k = linhas.get(p.id), s = saldoDe(p.id), d = banco.get(p.id) || {};
+    k.num.textContent = pronto ? fmt(s) : "–";
+    k.r.classList.toggle("zero", s === 0);
+    k.b.textContent = modo === "p" ? "+ Entrada" : modo === "s" ? "− Baixa" : "= Corrigir";
+    // todas as palavras digitadas precisam aparecer no nome ou no grupo, em qualquer ordem
+    const texto = semAcento(p.nome + " " + p.grupo);
+    const mostra = (!busca || palavras.every(w => texto.includes(w)) || p.codigos.some(c => c.includes(busca))) &&
+      (!filtro || (filtro === "*" ? s > 0 : p.grupo === filtro));
+    k.r.hidden = !mostra;
+    if(mostra){ visiveis.add(p.grupo); qtdAchados++; somaAchados += s; }
+    total += s;
+    porGrupo.set(p.grupo, (porGrupo.get(p.grupo) || 0) + s);
+    const dia = (d.dias || {})[hoje] || {};
+    p0 += Number(dia.p) || 0; s0 += Number(dia.s) || 0;
+    (d.hist || []).forEach(m => movs.push({...m, nome: p.nome}));
+  }
+  secoes.forEach(x => x.s.hidden = !visiveis.has(x.grupo));
+  const filtrando = Boolean(busca || filtro);
+  $("limpar").hidden = $("achados").hidden = !filtrando;
+  $("achados").textContent = !qtdAchados ? "Nenhum produto encontrado."
+    : `${qtdAchados === 1 ? "1 produto encontrado" : qtdAchados + " produtos encontrados"} · ${pronto ? fmt(somaAchados) : "–"} em estoque`;
+  $("total").textContent = pronto ? fmt(total) : "–";
+  $("hojeP").textContent = pronto ? fmt(p0) : "–";
+  $("hojeS").textContent = pronto ? fmt(s0) : "–";
+  $("grupos").replaceChildren(...[...porGrupo].map(([g, n]) => { const l = el("div", "linha"); l.append(el("span", null, g), el("b", null, fmt(n))); return l; }));
+  const rot = {p: "Entrada", s: "Baixa para a loja", a: "Contagem corrigida"};
+  movs.sort((a, b) => b.em - a.em);
+  $("hist").replaceChildren(...movs.slice(0, 30).map(m => {
+    const li = el("li"), esq = el("span", null, m.nome), n = Number(m.d) || 0;
+    esq.append(el("small", null, (rot[m.t] || "") + " · " + new Date(m.em).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"})));
+    li.append(esq, el("b", null, (n > 0 ? "+" : "") + fmt(n)));
+    return li;
+  }));
+  if(!movs.length) $("hist").append(el("li", null, "As entradas e baixas aparecem aqui."));
+  $("desfazer").disabled = !feitos.length;
+}
+
+document.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => {
+  modo = b.dataset.modo;
+  document.querySelectorAll("[data-modo]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  msg(modo === "p" ? "Entrada: cada bipe soma no estoque." : modo === "s" ? "Baixa: cada bipe tira do estoque." : "Contagem: bipe o sabor e digite o total que você contou.");
+  render(); $("codigo").focus();
+});
+$("desfazer").onclick = () => {
+  const u = feitos.pop();
+  if(!u) return;
+  const ok = u.t === "a" ? lancar(porId.get(u.id), "a", u.antes, true) : lancar(porId.get(u.id), u.t, -u.n, true);
+  if(!ok) feitos.push(u);
+  render();
+};
+$("busca").oninput = render;
+$("limpar").onclick = () => { $("busca").value = ""; $("filtro").value = ""; render(); $("busca").focus(); };
+$("filtro").onchange = render;
+$("codigo").addEventListener("keydown", e => {
+  if(e.key !== "Enter") return;
+  e.preventDefault(); const v = e.target.value; e.target.value = ""; scan(v);
+});
+// Leitor USB digita o código bem rápido e termina com Enter: funciona mesmo com o cursor em outro campo
+let buf = "", tl = 0, campo = null, antesCampo = "";
+document.addEventListener("keydown", e => {
+  if(e.ctrlKey || e.altKey || e.metaKey) return;
+  const a = document.activeElement;
+  if(a === $("codigo")) return;
+  const t = performance.now();
+  if(e.key === "Enter"){
+    if(buf.length >= 5 && t - tl < 60){
+      e.preventDefault(); e.stopPropagation();
+      if(campo) campo.value = antesCampo;
+      const c = buf; buf = ""; scan(c);
+    } else buf = "";
+    return;
+  }
+  if(e.key.length !== 1) return;
+  if(t - tl > 60){ buf = ""; campo = a && a.tagName === "INPUT" ? a : null; antesCampo = campo ? campo.value : ""; }
+  buf += e.key; tl = t;
+}, true);
+window.addEventListener("beforeunload", e => { if([...fila.values()].some(f => f.length)) e.preventDefault(); });
+
+// Banco online (Firebase Realtime Database): o mesmo estoque em qualquer computador ou celular
+const FB = "https://nuvi-estoque-default-rtdb.firebaseio.com";
+function bancoFirebase(){
+  const url = p => FB + "/fabrica/" + p + ".json";
+  const arr = v => v == null ? [] : Array.isArray(v) ? v : Object.values(v);
+  const norm = v => { v = JSON.parse(JSON.stringify(v)); v.hist = arr(v.hist); v.dias = v.dias || {}; return v; };
+  const setIn = (o, parts, v) => { let c = o; for(let k = 0; k < parts.length - 1; k++){ if(c[parts[k]] == null || typeof c[parts[k]] !== "object") c[parts[k]] = {}; c = c[parts[k]]; } c[parts[parts.length - 1]] = v; };
+  return {collection: nome => ({
+    onSnapshot(ok, falhou){
+      let cache = {}, chegou = false;
+      const es = new EventSource(url(nome));
+      const onData = e => {
+        const m = JSON.parse(e.data), parts = (m.path || "/").split("/").filter(Boolean);
+        if(e.type === "put"){ if(!parts.length) cache = m.data || {}; else setIn(cache, parts, m.data); }
+        else if(m.data) for(const k in m.data) setIn(cache, [...parts, ...k.split("/")], m.data[k]);
+        chegou = true;
+        ok({docs: Object.entries(cache).filter(([, v]) => v && typeof v === "object").map(([id, v]) => ({id, data: () => norm(v)})), metadata: {fromCache: false}});
+      };
+      es.addEventListener("put", onData); es.addEventListener("patch", onData);
+      es.onerror = () => { if(!chegou){ es.close(); falhou(new Error("offline")); } };
+    },
+    doc: id => {
+      let etag = null;
+      return {
+        acquire: async () => ({acquired: true}),
+        get: async () => {
+          const r = await fetch(url(nome + "/" + id), {headers: {"X-Firebase-ETag": "true"}});
+          if(!r.ok) throw new Error(r.status);
+          etag = r.headers.get("ETag");
+          const d = await r.json();
+          return {data: () => d ? norm(d) : undefined};
+        },
+        // só grava se ninguém mudou este sabor desde a leitura (evita um aparelho apagar o outro)
+        set: async d => {
+          const r = await fetch(url(nome + "/" + id), {method: "PUT", body: JSON.stringify(d), headers: etag ? {"if-match": etag} : {}});
+          if(r.status === 412){ const e = new Error("conflito"); e.code = "conflito"; throw e; }
+          if(!r.ok) throw new Error(r.status);
+        }
+      };
+    }
+  })};
+}
+
+// Se o banco online não responder, o estoque fica salvo no próprio navegador deste aparelho
+// Fora do Claude (ex.: GitHub Pages) o estoque fica salvo no próprio navegador deste aparelho
+function bancoLocal(){
+  const CHAVE = "estoque-fabrica";
+  const ler = () => JSON.parse(localStorage.getItem(CHAVE) || "{}");
+  let avisar = () => {};
+  const emitir = () => avisar({docs: Object.entries(ler()).map(([id, d]) => ({id, data: () => d})), metadata: {fromCache: false}});
+  window.addEventListener("storage", e => { if(e.key === CHAVE) emitir(); });   // outra aba aberta
+  return {collection: () => ({
+    onSnapshot(ok, falhou){ avisar = ok; try{ emitir(); }catch(e){ falhou(e); } },
+    doc: id => ({
+      acquire: async () => ({acquired: true}),
+      get: async () => { const d = ler()[id]; return {data: () => d}; },
+      set: async d => { const tudo = ler(); tudo[id] = d; localStorage.setItem(CHAVE, JSON.stringify(tudo)); emitir(); }
+    })
+  })};
+}
+
+render();
+(async () => {
+  let db = bancoFirebase(), online = true;
+  try{ const r = await fetch(FB + "/fabrica.json?shallow=true", {signal: AbortSignal.timeout(6000)}); if(!r.ok) throw 0; }
+  catch(e){ db = bancoLocal(); online = false; }
+  if(!db){ erro("O estoque só funciona na página publicada, com você conectado à sua conta Claude."); return; }
+  col = db.collection("estoque");
+  const demora = setTimeout(() => erro("Ainda sem resposta. Confira a internet."), 10000);
+  col.onSnapshot(snap => {
+    banco = new Map(snap.docs.map(d => [d.id, d.data()]));
+    if(!snap.metadata.fromCache && !pronto){ pronto = true; clearTimeout(demora); msg(online ? "Pronto. Pode bipar." : "SEM INTERNET: o estoque está salvo só neste aparelho. Recarregue quando voltar a conexão.", online ? "ok" : "err"); $("codigo").focus(); }
+    render();
+  }, () => { clearTimeout(demora); pronto = false; erro("Não foi possível acessar o estoque. Recarregue a página."); });
+})();
+</script>
+</body>
+</html>
